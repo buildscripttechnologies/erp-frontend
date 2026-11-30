@@ -606,6 +606,7 @@ const SfgMaster = ({ isOpen }) => {
           <MobileMasterCard
             key={sfg.id}
             title={sfg.itemName}
+            image={sfg.files}
             subtitle={`${sfg.skuCode || "No SKU"} · ${sfg.description || "No description"}`}
             status={sfg.status}
             selected={selected.includes(sfg.id)}

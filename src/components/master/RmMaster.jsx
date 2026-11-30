@@ -648,6 +648,7 @@ const RmMaster = ({ isOpen }) => {
           <MobileMasterCard
             key={rm.id}
             title={rm.itemName}
+            image={rm.attachments}
             subtitle={`${rm.skuCode || "No SKU"} · ${rm.description || "No description"}`}
             status={rm.status}
             selected={selectedRMs.includes(rm.id)}

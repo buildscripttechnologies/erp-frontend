@@ -433,6 +433,7 @@ const SampleMaster = ({ isOpen }) => {
             <MobileMasterCard
               key={sample._id}
               title={sample.product?.name || "Unnamed Sample"}
+              image={sample.file}
               subtitle={`${sample.sampleNo || "No sample number"} · ${sample.partyName || "No party"}`}
               status={sample.isActive === false ? "Inactive" : "Active"}
               selected={selected.includes(sample._id)}

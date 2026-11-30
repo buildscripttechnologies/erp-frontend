@@ -348,6 +348,7 @@ const BomMaster = ({ isOpen }) => {
             <MobileMasterCard
               key={bom._id}
               title={bom.productName || "Unnamed BOM"}
+              image={bom.file}
               subtitle={`${bom.bomNo || "No BOM number"} · ${bom.partyName || "No party"}`}
               status={bom.isActive === false ? "Inactive" : "Active"}
               selected={selected.includes(bom._id)}

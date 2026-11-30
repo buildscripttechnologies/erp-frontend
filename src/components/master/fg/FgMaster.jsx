@@ -725,6 +725,7 @@ const FgMaster = ({ isOpen }) => {
           <MobileMasterCard
             key={fg.id}
             title={fg.itemName}
+            image={fg.files}
             subtitle={`${fg.skuCode || "No SKU"} · ${fg.description || "No description"}`}
             status={fg.status}
             selected={selected.includes(fg.id)}

@@ -18,6 +18,7 @@ export default function MobileJobCards({
         <MobileMasterCard
           key={job._id}
           title={job.prodNo || job.bomNo}
+          image={job.bom?.file || job.bom?.files || job.bom?.attachments}
           subtitle={`${job.bom?.productName || "No product"}${job.bom?.partyName?.customerName ? ` · ${job.bom.partyName.customerName}` : ""}`}
           status={getStatus(job.itemDetails || [], stage, job)}
           fields={[

@@ -15,8 +15,20 @@ export default function MobileMasterCard({
   onDelete,
   onRestore,
   actions = [],
+  image,
+  imageAlt,
   children,
 }) {
+  const mediaItems = Array.isArray(image) ? image : image ? [image] : [];
+  const imageItem = mediaItems.find((item) => {
+    const url = typeof item === "string" ? item : item?.fileUrl || item?.url || item?.imageUrl;
+    const mime = typeof item === "object" ? item?.mimeType || item?.fileType || item?.type : "";
+    return typeof url === "string" && (String(mime).startsWith("image/") || /\.(avif|gif|jpe?g|png|svg|webp)(\?.*)?$/i.test(url));
+  });
+  const imageUrl = typeof imageItem === "string"
+    ? imageItem
+    : imageItem?.fileUrl || imageItem?.url || imageItem?.imageUrl;
+
   return (
     <article className="overflow-hidden rounded-2xl border border-primary/45 bg-white shadow-sm">
       <div className="p-4">
@@ -28,6 +40,17 @@ export default function MobileMasterCard({
               onChange={onSelect}
               className="mt-1 h-5 w-5 shrink-0 accent-primary"
               aria-label={`Select ${title}`}
+            />
+          )}
+          {imageUrl && (
+            <img
+              src={imageUrl}
+              alt={imageAlt || (typeof title === "string" ? title : "Product")}
+              loading="lazy"
+              className="h-20 w-20 shrink-0 rounded-xl border border-primary/25 bg-gray-50 object-cover"
+              onError={(event) => {
+                event.currentTarget.style.display = "none";
+              }}
             />
           )}
           <button
@@ -139,5 +162,7 @@ MobileMasterCard.propTypes = {
   expanded: PropTypes.bool, onEdit: PropTypes.func, onDelete: PropTypes.func,
   onRestore: PropTypes.func,
   actions: PropTypes.arrayOf(PropTypes.shape({ label: PropTypes.node, onClick: PropTypes.func, tone: PropTypes.string })),
+  image: PropTypes.oneOfType([PropTypes.string, PropTypes.object, PropTypes.array]),
+  imageAlt: PropTypes.string,
   children: PropTypes.node,
 };
