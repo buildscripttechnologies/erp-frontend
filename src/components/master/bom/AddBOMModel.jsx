@@ -9,6 +9,11 @@ import { capitalize } from "lodash";
 import { calculateRate } from "../../../utils/calc";
 import { generateConsumptionTable } from "../../../utils/consumptionTable";
 import { useCategoryArrays } from "../../../data/dropdownData";
+import {
+  calculateCostingTotals,
+  COSTING_DEFAULTS,
+  formatCost,
+} from "../../../utils/costing";
 // import { plastic, slider, zipper } from "../../../data/dropdownData";
 
 const AddBomModal = ({ onClose, onSuccess, coData }) => {
@@ -26,16 +31,8 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
     height: 0,
     width: 0,
     depth: 0,
-    B2B: 0,
-    D2C: 0,
-    rejection: 2,
-    QC: 0.75,
-    machineMaintainance: 1.75,
-    materialHandling: 1.75,
-    packaging: 2,
-    shipping: 1,
-    companyOverHead: 4,
-    indirectExpense: 1.75,
+    ...COSTING_DEFAULTS,
+    thread: 0,
     stitching: 0,
     printing: 0,
     others: 0,
@@ -187,44 +184,29 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
       D2C,
     } = updatedForm;
 
-    const overheadPercent =
-      rejection +
-      QC +
-      machineMaintainance +
-      materialHandling +
-      packaging +
-      shipping +
-      companyOverHead +
-      indirectExpense;
-
-    // console.log("overHead", overheadPercent);
-
     const baseComponentRate = updatedDetails.reduce(
       (sum, comp) => sum + (Number(comp.rate) || 0),
       0
     );
-    const unitR = baseComponentRate / orderQty + stitching + printing + others;
-
-    const totalR =
-      (baseComponentRate / orderQty + stitching + printing + others) * orderQty;
-
-    const unitRate = unitR + (unitR * overheadPercent) / 100;
-    const unitB2BRate = unitR + (unitR * (overheadPercent + B2B)) / 100;
-    const unitD2CRate = unitR + (unitR * (overheadPercent + D2C)) / 100;
-    const totalRate = totalR + (totalR * overheadPercent) / 100;
-    const totalB2BRate = totalR + (totalR * (overheadPercent + B2B)) / 100;
-    const totalD2CRate = totalR + (totalR * (overheadPercent + D2C)) / 100;
+    const totals = calculateCostingTotals({
+      materialCost: baseComponentRate,
+      ...updatedForm,
+      orderQty,
+    });
     const totalManualRate = (Number(updatedForm.manualRate) || 0) * orderQty;
 
     setForm((prev) => ({
       ...prev,
       ...updatedForm,
-      unitRate: unitRate.toFixed(2),
-      unitB2BRate: unitB2BRate.toFixed(2),
-      unitD2CRate: unitD2CRate.toFixed(2),
-      totalRate: totalRate.toFixed(2),
-      totalB2BRate: totalB2BRate.toFixed(2),
-      totalD2CRate: totalD2CRate.toFixed(2),
+      materialCost: formatCost(totals.materialCost),
+      overheadAmount: formatCost(totals.overheadAmount),
+      subtotalBeforeProfit: formatCost(totals.subtotalBeforeProfit),
+      unitRate: formatCost(totals.unitRate),
+      unitB2BRate: formatCost(totals.unitB2BRate),
+      unitD2CRate: formatCost(totals.unitD2CRate),
+      totalRate: formatCost(totals.totalRate),
+      totalB2BRate: formatCost(totals.totalB2BRate),
+      totalD2CRate: formatCost(totals.totalD2CRate),
       totalManualRate: totalManualRate.toFixed(2),
     }));
   };
@@ -246,6 +228,7 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
       "shipping",
       "companyOverHead",
       "indirectExpense",
+      "thread",
       "stitching",
       "printing",
       "others",
@@ -637,17 +620,18 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
                     height: selectedProduct.height || 0,
                     width: selectedProduct.width || 0,
                     depth: selectedProduct.depth || 0,
-                    B2B: selectedProduct.B2B || 0,
+                    B2B: selectedProduct.B2B ?? COSTING_DEFAULTS.B2B,
                     D2C: selectedProduct.D2C || 0,
-                    rejection: selectedProduct.rejection || 2,
-                    QC: selectedProduct.QC || 0.75,
+                    rejection: selectedProduct.rejection ?? COSTING_DEFAULTS.rejection,
+                    QC: selectedProduct.QC ?? COSTING_DEFAULTS.QC,
                     machineMaintainance:
-                      selectedProduct.machineMaintainance || 1.75,
-                    materialHandling: selectedProduct.materialHandling || 1.75,
-                    packaging: selectedProduct.packaging || 2,
-                    shipping: selectedProduct.shipping || 1,
-                    companyOverHead: selectedProduct.companyOverHead || 4,
-                    indirectExpense: selectedProduct.indirectExpense || 1.75,
+                      selectedProduct.machineMaintainance ?? COSTING_DEFAULTS.machineMaintainance,
+                    materialHandling: selectedProduct.materialHandling ?? COSTING_DEFAULTS.materialHandling,
+                    packaging: selectedProduct.packaging ?? COSTING_DEFAULTS.packaging,
+                    shipping: selectedProduct.shipping ?? COSTING_DEFAULTS.shipping,
+                    companyOverHead: selectedProduct.companyOverHead ?? COSTING_DEFAULTS.companyOverHead,
+                    indirectExpense: selectedProduct.indirectExpense ?? COSTING_DEFAULTS.indirectExpense,
+                    thread: selectedProduct.thread || 0,
                     stitching: selectedProduct.stitching || 0,
                     printing: selectedProduct.printing || 0,
                     others: selectedProduct.others || 0,
@@ -1172,6 +1156,17 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
                 placeholder="Indirect Expense"
                 value={form.indirectExpense}
                 onChange={(e) => handleFormChange(e)}
+                className="p-2 border border-primary rounded focus:border-2 focus:border-primary focus:outline-none transition duration-200"
+              />
+            </div>
+            <div className="flex flex-col">
+              <label className="font-semibold mb-1">Thread (₹)</label>
+              <input
+                type="number"
+                name="thread"
+                placeholder="Thread"
+                value={form.thread}
+                onChange={handleFormChange}
                 className="p-2 border border-primary rounded focus:border-2 focus:border-primary focus:outline-none transition duration-200"
               />
             </div>

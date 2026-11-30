@@ -6,6 +6,7 @@ import { BeatLoader } from "react-spinners";
 import Select from "react-select";
 import { calculateRate } from "../../../utils/calc";
 import { useCategoryArrays } from "../../../data/dropdownData";
+import { calculateCostingTotals, formatCost } from "../../../utils/costing";
 // import { zipper, plastic, slider } from "../../../data/dropdownData";
 
 const UpdateFgModal = ({ fg, onClose, onUpdated }) => {
@@ -132,6 +133,7 @@ const UpdateFgModal = ({ fg, onClose, onUpdated }) => {
         stitching: fg.stitching,
         printing: fg.printing,
         others: fg.others,
+        thread: fg.thread || 0,
         unitRate: fg.unitRate,
         unitB2BRate: fg.unitB2BRate,
         unitD2CRate: fg.unitD2CRate,
@@ -175,32 +177,25 @@ const UpdateFgModal = ({ fg, onClose, onUpdated }) => {
       materials = [],
     } = updatedForm;
 
-    const p =
-      rejection +
-      QC +
-      machineMaintainance +
-      materialHandling +
-      packaging +
-      shipping +
-      companyOverHead +
-      indirectExpense;
-
     const baseComponentRate = materials.reduce(
       (sum, mat) => sum + (Number(mat.rate) || 0),
       0
     );
 
-    const totalR = baseComponentRate + stitching + printing + others;
-
-    const unitRate = totalR + totalR * (p / 100);
-    const unitB2BRate = totalR + (totalR * (p + B2B)) / 100;
-    const unitD2CRate = totalR + (totalR * (p + D2C)) / 100;
+    const totals = calculateCostingTotals({
+      materialCost: baseComponentRate,
+      ...updatedForm,
+      orderQty: 1,
+    });
 
     return {
       ...updatedForm,
-      unitRate: Number(unitRate).toFixed(2),
-      unitB2BRate: Number(unitB2BRate).toFixed(2),
-      unitD2CRate: Number(unitD2CRate).toFixed(2),
+      materialCost: formatCost(totals.materialCost),
+      overheadAmount: formatCost(totals.overheadAmount),
+      subtotalBeforeProfit: formatCost(totals.subtotalBeforeProfit),
+      unitRate: formatCost(totals.unitRate),
+      unitB2BRate: formatCost(totals.unitB2BRate),
+      unitD2CRate: formatCost(totals.unitD2CRate),
       // totalRate: Number(unitRate * qty).toFixed(2),
       // totalB2BRate: Number(unitB2BRate * qty).toFixed(2),
       // totalD2CRate: Number(unitD2CRate * qty).toFixed(2),
@@ -222,6 +217,7 @@ const UpdateFgModal = ({ fg, onClose, onUpdated }) => {
       "shipping",
       "companyOverHead",
       "indirectExpense",
+      "thread",
       "stitching",
       "printing",
       "others",
@@ -370,6 +366,7 @@ const UpdateFgModal = ({ fg, onClose, onUpdated }) => {
         height: form.height,
         width: form.width,
         depth: form.depth,
+        thread: form.thread,
         stitching: form.stitching,
         printing: form.printing,
         others: form.others,
@@ -379,6 +376,9 @@ const UpdateFgModal = ({ fg, onClose, onUpdated }) => {
         totalRate: form.totalRate,
         totalB2BRate: form.totalB2BRate,
         totalD2CRate: form.totalD2CRate,
+        materialCost: form.materialCost,
+        overheadAmount: form.overheadAmount,
+        subtotalBeforeProfit: form.subtotalBeforeProfit,
         B2B: form.B2B,
         D2C: form.D2C,
         rejection: form.rejection,
@@ -1121,6 +1121,17 @@ const UpdateFgModal = ({ fg, onClose, onUpdated }) => {
                 placeholder="Indirect Expense"
                 value={form.indirectExpense}
                 onChange={(e) => handleChange(e)}
+                className="p-2 border border-primary rounded focus:border-2 focus:border-primary focus:outline-none transition duration-200"
+              />
+            </div>
+            <div className="flex flex-col">
+              <label className="font-semibold mb-1">Thread (₹)</label>
+              <input
+                type="number"
+                name="thread"
+                placeholder="Thread"
+                value={form.thread || 0}
+                onChange={handleChange}
                 className="p-2 border border-primary rounded focus:border-2 focus:border-primary focus:outline-none transition duration-200"
               />
             </div>

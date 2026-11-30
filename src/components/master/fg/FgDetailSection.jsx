@@ -19,6 +19,18 @@ const FgDetailSection = ({ fgData }) => {
         <tbody>
           <tr className="border-b border-primary">
             <td className="font-semibold bg-[#f8f8f8] px-2 py-1 border-r border-primary">
+              Thread (₹)
+            </td>
+            <td className="px-2 py-1 border-r border-primary">
+              {fgData.thread || "0"}
+            </td>
+            <td className="font-semibold bg-[#f8f8f8] px-2 py-1 border-r border-primary">
+              Material Cost (₹)
+            </td>
+            <td className="px-2 py-1">{fgData.materialCost || "0"}</td>
+          </tr>
+          <tr className="border-b border-primary">
+            <td className="font-semibold bg-[#f8f8f8] px-2 py-1 border-r border-primary">
               Stitching (₹)
             </td>
             <td className="px-2 py-1 border-r border-primary">

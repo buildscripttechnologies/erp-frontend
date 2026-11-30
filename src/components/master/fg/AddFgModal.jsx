@@ -6,6 +6,11 @@ import { BeatLoader } from "react-spinners";
 import Select from "react-select";
 import { calculateRate } from "../../../utils/calc";
 import { useCategoryArrays } from "../../../data/dropdownData";
+import {
+  calculateCostingTotals,
+  COSTING_DEFAULTS,
+  formatCost,
+} from "../../../utils/costing";
 // import { zipper, plastic, slider } from "../../../data/dropdownData";
 
 const AddFgModal = ({ onClose, onAdded }) => {
@@ -36,21 +41,13 @@ const AddFgModal = ({ onClose, onAdded }) => {
       stitching: 0,
       printing: 0,
       others: 0,
+      thread: 0,
 
       unitRate: 0,
       unitB2BRate: 0,
       unitD2CRate: 0,
 
-      B2B: 0,
-      D2C: 0,
-      rejection: 2,
-      QC: 0.75,
-      machineMaintainance: 1.75,
-      materialHandling: 1.75,
-      packaging: 2,
-      shipping: 1,
-      companyOverHead: 4,
-      indirectExpense: 1.75,
+      ...COSTING_DEFAULTS,
 
       rm: [],
       sfg: [],
@@ -109,30 +106,23 @@ const AddFgModal = ({ onClose, onAdded }) => {
       materials = [],
     } = updated[index];
 
-    const p =
-      rejection +
-      QC +
-      machineMaintainance +
-      materialHandling +
-      packaging +
-      shipping +
-      companyOverHead +
-      indirectExpense;
-
     const baseComponentRate = materials.reduce(
       (sum, mat) => sum + (Number(mat.rate) || 0),
       0
     );
 
-    const totalR = baseComponentRate + stitching + printing + others;
+    const totals = calculateCostingTotals({
+      materialCost: baseComponentRate,
+      ...updated[index],
+      orderQty: 1,
+    });
 
-    const unitRate = totalR + totalR * (p / 100);
-    const unitB2BRate = totalR + (totalR * (p + B2B)) / 100;
-    const unitD2CRate = totalR + (totalR * (p + D2C)) / 100;
-
-    updated[index].unitRate = Number(unitRate).toFixed(2);
-    updated[index].unitB2BRate = Number(unitB2BRate).toFixed(2);
-    updated[index].unitD2CRate = Number(unitD2CRate).toFixed(2);
+    updated[index].materialCost = formatCost(totals.materialCost);
+    updated[index].overheadAmount = formatCost(totals.overheadAmount);
+    updated[index].subtotalBeforeProfit = formatCost(totals.subtotalBeforeProfit);
+    updated[index].unitRate = formatCost(totals.unitRate);
+    updated[index].unitB2BRate = formatCost(totals.unitB2BRate);
+    updated[index].unitD2CRate = formatCost(totals.unitD2CRate);
     // updated[index].totalRate = Number(unitRate * qty).toFixed(2);
     // updated[index].totalB2BRate = Number(unitB2BRate * qty).toFixed(2);
     // updated[index].totalD2CRate = Number(unitD2CRate * qty).toFixed(2);
@@ -162,6 +152,7 @@ const AddFgModal = ({ onClose, onAdded }) => {
         "shipping",
         "companyOverHead",
         "indirectExpense",
+        "thread",
         "stitching",
         "printing",
         "others",
@@ -256,22 +247,14 @@ const AddFgModal = ({ onClose, onAdded }) => {
         stitching: 0,
         printing: 0,
         others: 0,
+        thread: 0,
         unitRate: 0,
         unitB2BRate: 0,
         unitD2CRate: 0,
         totalRate: 0,
         totalB2BRate: 0,
         totalD2CRate: 0,
-        B2B: 0,
-        D2C: 0,
-        rejection: 2,
-        QC: 0.75,
-        machineMaintainance: 1.75,
-        materialHandling: 1.75,
-        packaging: 2,
-        shipping: 1,
-        companyOverHead: 4,
-        indirectExpense: 1.75,
+        ...COSTING_DEFAULTS,
         rm: [],
         sfg: [],
         file: [],
@@ -1031,6 +1014,17 @@ const AddFgModal = ({ onClose, onAdded }) => {
                     name="indirectExpense"
                     placeholder="Indirect Expense"
                     value={item.indirectExpense}
+                    onChange={(e) => handleChange(index, e)}
+                    className="p-2 border border-primary rounded focus:border-2 focus:border-primary focus:outline-none transition duration-200"
+                  />
+                </div>
+                <div className="flex flex-col">
+                  <label className="font-semibold mb-1">Thread (₹)</label>
+                  <input
+                    type="number"
+                    name="thread"
+                    placeholder="Thread"
+                    value={item.thread}
                     onChange={(e) => handleChange(index, e)}
                     className="p-2 border border-primary rounded focus:border-2 focus:border-primary focus:outline-none transition duration-200"
                   />
