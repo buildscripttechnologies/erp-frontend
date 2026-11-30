@@ -16,6 +16,7 @@ import { FaBarcode } from "react-icons/fa";
 
 import { useRef } from "react";
 import McDetails from "./McDetails";
+import MobileMasterCard from "../MobileMasterCard.jsx";
 
 // import MIdetails from "./Midetails";
 
@@ -158,7 +159,8 @@ const MaterialConsumption = () => {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">{mi.map((item)=><MobileMasterCard key={item._id} title={item.prodNo||item.bomNo} subtitle={item.bom?.productName||"No product"} fields={[{label:"BOM No",value:item.bomNo||"-"},{label:"Created",value:new Date(item.createdAt).toLocaleDateString("en-IN")},{label:"Updated",value:new Date(item.updatedAt).toLocaleDateString("en-IN")},{label:"Created By",value:item.createdBy?.fullName||"-"}]} expanded={expandedMIId===item._id} onView={()=>setExpandedMIId(expandedMIId===item._id?null:item._id)}><McDetails MI={item}/></MobileMasterCard>)}</div>
+      <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="min-w-full text-[11px] ">
           <thead className="bg-primary  text-secondary text-left whitespace-nowrap">
             <tr>

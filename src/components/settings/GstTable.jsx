@@ -106,11 +106,11 @@ export default function GstTable() {
   };
 
   return (
-    <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-md">
+    <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-4 shadow-md sm:p-6">
       <h2 className="text-xl font-semibold text-primary mb-4">Gst Table</h2>
 
       {/* Add Gst */}
-      <div className="flex gap-2 mb-4 items-center">
+      <div className="flex flex-col gap-2 mb-4 sm:flex-row sm:items-center">
         <input
           className="border border-gray-300 rounded px-3 py-1 w-full focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
           placeholder="New HSN Code"
@@ -140,7 +140,8 @@ export default function GstTable() {
       </div>
 
       {/* Categories Table */}
-      <div className="overflow-x-auto rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">{gst?.map((cat)=><div key={cat.hsn} className="rounded-xl border border-primary/40 p-3">{editingGstRow===cat.hsn?<div className="grid gap-2"><input value={editHsn} onChange={(e)=>setEditHsn(e.target.value)} className="rounded-xl border border-primary px-3 py-2"/><select value={editGst} onChange={(e)=>setEditGst(e.target.value)} className="rounded-xl border border-primary px-3 py-2">{gstTypes.map((type)=><option key={type}>{type}</option>)}</select><div className="flex gap-2"><button onClick={saveEdit} className="min-h-11 flex-1 rounded-xl bg-primary font-bold text-secondary">Save</button><button onClick={cancelEdit} className="min-h-11 flex-1 rounded-xl bg-gray-100 font-bold">Cancel</button></div></div>:<div className="flex items-center justify-between gap-3"><div><p className="font-bold text-secondary">HSN {cat.hsn}</p><p className="text-sm text-gray-500">GST {Number(cat.gst||0).toFixed(3)}%</p></div><div className="flex gap-2"><button onClick={()=>startEdit(cat)} className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-600"><FiEdit2/></button><button onClick={()=>deleteGst(cat)} className="grid h-11 w-11 place-items-center rounded-xl bg-red-50 text-red-600"><FiTrash2/></button></div></div>}</div>)}</div>
+      <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="w-full text-sm">
           <thead className="bg-primary text-secondary">
             <tr>

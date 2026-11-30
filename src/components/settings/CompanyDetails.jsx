@@ -199,7 +199,7 @@ export default function CompanyDetails() {
     );
 
   return (
-    <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-md">
+    <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-4 shadow-md sm:p-6">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-xl font-semibold text-primary">Company Details</h2>
         {!editable && (
@@ -239,7 +239,8 @@ export default function CompanyDetails() {
 
       {/* Warehouses Table */}
       <h3 className="text-lg font-medium mb-1">Warehouses</h3>
-      <div className="overflow-x-auto  rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">{details.warehouses.map((wh,i)=><div key={wh._id||i} className="rounded-xl border border-primary/40 p-3"><label className="text-xs font-semibold text-gray-500">Name<input name="name" value={wh.name} onChange={(e)=>handleWarehouseChange(i,e)} readOnly={editingWarehouse!==i||!editable} className="mt-1 w-full rounded-xl border border-primary px-3 py-2 read-only:bg-gray-100"/></label><label className="mt-2 block text-xs font-semibold text-gray-500">Address<input name="address" value={wh.address} onChange={(e)=>handleWarehouseChange(i,e)} readOnly={editingWarehouse!==i||!editable} className="mt-1 w-full rounded-xl border border-primary px-3 py-2 read-only:bg-gray-100"/></label>{editable&&<div className="mt-3 flex gap-2">{editingWarehouse===i?<><button onClick={()=>saveWarehouse(i)} className="min-h-11 flex-1 rounded-xl bg-primary font-bold text-secondary">Save</button><button onClick={()=>cancelWarehouseEdit(i)} className="min-h-11 flex-1 rounded-xl bg-gray-100 font-bold">Cancel</button></>:<><button onClick={()=>setEditingWarehouse(i)} className="min-h-11 flex-1 rounded-xl bg-blue-50 font-bold text-blue-700">Edit</button><button onClick={()=>deleteWarehouse(wh._id)} className="min-h-11 flex-1 rounded-xl bg-red-50 font-bold text-red-700">Delete</button></>}</div>}</div>)}</div>
+      <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="w-full text-sm whitespace-nowrap">
           <thead className="bg-primary text-secondary text-left">
             <tr>
@@ -331,7 +332,8 @@ export default function CompanyDetails() {
 
       {/* Bank Details Table */}
       <h3 className="text-lg font-medium mb-1 mt-4">Bank Details</h3>
-      <div className="overflow-x-auto rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">{details.bankDetails.map((bank,i)=><div key={bank._id||i} className="rounded-xl border border-primary/40 p-3"><div className="grid gap-2">{[["accountNo","Account No"],["bankName","Bank Name"],["branch","Branch"],["ifsc","IFSC"],["upiId","UPI ID"]].map(([field,label])=><label key={field} className="text-xs font-semibold text-gray-500">{label}<input name={field} value={bank[field]} onChange={(e)=>handleBankChange(i,e)} readOnly={editingBank!==i||!editable} className="mt-1 w-full rounded-xl border border-primary px-3 py-2 read-only:bg-gray-100"/></label>)}</div>{editable&&<div className="mt-3 flex gap-2">{editingBank===i?<><button onClick={()=>saveBank(i)} className="min-h-11 flex-1 rounded-xl bg-primary font-bold text-secondary">Save</button><button onClick={()=>cancelBankEdit(i)} className="min-h-11 flex-1 rounded-xl bg-gray-100 font-bold">Cancel</button></>:<><button onClick={()=>setEditingBank(i)} className="min-h-11 flex-1 rounded-xl bg-blue-50 font-bold text-blue-700">Edit</button><button onClick={()=>deleteBank(bank._id)} className="min-h-11 flex-1 rounded-xl bg-red-50 font-bold text-red-700">Delete</button></>}</div>}</div>)}</div>
+      <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="w-full  text-sm whitespace-nowrap">
           <thead className="bg-primary text-secondary text-left">
             <tr>

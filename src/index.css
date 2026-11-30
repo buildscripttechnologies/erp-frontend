@@ -5,6 +5,66 @@
   --color-secondary: #292926; /* Pink */
 }
 
+html {
+  background: #fdfcf8;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-width: 320px;
+  background: #fdfcf8;
+  color: #292926;
+  overscroll-behavior-y: none;
+}
+
+.mobile-safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.mobile-bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (max-width: 767px) {
+  article table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .fixed.inset-0 {
+    overscroll-behavior: contain;
+  }
+
+  .fixed.inset-0 > .bg-white {
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+
+  button,
+  a[role="button"] {
+    touch-action: manipulation;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  button,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  .react-select__control {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}
+
 
 .scrollbar-hide {
   -ms-overflow-style: none;

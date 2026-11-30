@@ -20,6 +20,7 @@ import MIdetails from "./MRdetails";
 import UpdateMI from "./UpdateMI";
 import Receive from "./Receive";
 import MRdetails from "./MRdetails";
+import MobileMasterCard from "../MobileMasterCard.jsx";
 
 const MaterialReceive = () => {
   const { hasPermission } = useAuth();
@@ -269,7 +270,11 @@ const MaterialReceive = () => {
         />
       )}
 
-      <div className="overflow-x-auto rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">
+        {mr.map((item) => <MobileMasterCard key={item._id} title={item.prodNo || item.bomNo} subtitle={item.bom?.productName || "No product"} fields={[{label:"BOM No",value:item.bomNo||"-"},{label:"Created",value:new Date(item.createdAt).toLocaleDateString("en-IN")},{label:"Created By",value:item.createdBy?.fullName||"-"}]} expanded={expandedMRId===item._id} onView={()=>setExpandedMRId(expandedMRId===item._id?null:item._id)}><MRdetails MR={item}/></MobileMasterCard>)}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="min-w-full text-[11px] ">
           <thead className="bg-primary  text-secondary text-left whitespace-nowrap">
             <tr>

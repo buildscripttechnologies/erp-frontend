@@ -19,6 +19,7 @@ import { useRef } from "react";
 import MIdetails from "./Midetails";
 import UpdateMI from "./UpdateMI";
 import Add from "./Add";
+import MobileMasterCard from "../MobileMasterCard.jsx";
 
 const MaterialIssue = () => {
   const { hasPermission } = useAuth();
@@ -224,7 +225,14 @@ const MaterialIssue = () => {
         />
       )}
 
-      <div className="overflow-x-auto rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">
+        {mi.map((item) => {
+          const status = getTableStatus(item.itemDetails || [], "Cutting");
+          return <MobileMasterCard key={item._id} title={item.prodNo || item.bomNo} subtitle={item.bom?.productName || "No product"} status={status} fields={[{label:"BOM No",value:item.bomNo||"-"},{label:"Created",value:new Date(item.createdAt).toLocaleDateString("en-IN")},{label:"Created By",value:item.createdBy?.fullName||"-"}]} expanded={expandedMIId===item._id} onView={()=>setExpandedMIId(expandedMIId===item._id?null:item._id)} onEdit={hasPermission("Material Issue","update")?()=>{setEditMIData(item);setEditModalOpen(true);}:undefined} onDelete={hasPermission("Material Issue","delete")?()=>handleDelete(item._id):undefined}><MIdetails MI={item}/></MobileMasterCard>;
+        })}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="min-w-full text-[11px] ">
           <thead className="bg-primary  text-secondary text-left whitespace-nowrap">
             <tr>

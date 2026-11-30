@@ -6,6 +6,8 @@ import {
 } from "react-icons/fa";
 import { Tooltip } from "react-tooltip";
 import StageModal from "./StageModal";
+import MobileMasterCard from "../MobileMasterCard.jsx";
+import PropTypes from "prop-types";
 
 // 🔹 Stage order with new "Pasting" stage after Printing
 const STAGE_ORDER = [
@@ -149,8 +151,14 @@ const JobDetails = ({ MI, filter, fetchMis }) => {
     return parseFloat(num.toFixed(3)); // removes trailing zeros
   };
 
+  const openItemAction = (item, stage, action) => {
+    setSelectedItem({ ...item, action, stage: stage.stage });
+    setBulkAction(null);
+    setOpenStageModal(true);
+  };
+
   return (
-    <div className="bg-white border border-primary rounded shadow pt-3 pb-4 px-4 mx-2 mb-2 text-[11px] text-black whitespace-nowrap">
+    <div className="bg-white border border-primary rounded shadow p-2 md:px-4 md:pt-3 md:pb-4 md:mx-2 mb-2 text-[11px] text-black whitespace-normal md:whitespace-nowrap">
       {/* Header + Bulk Actions */}
       <div className="flex items-center justify-between mb-2">
         <div className="font-bold text-primary text-[14px] underline underline-offset-4 capitalize">
@@ -189,8 +197,24 @@ const JobDetails = ({ MI, filter, fetchMis }) => {
           )}
       </div>
 
-      {/* Table */}
-      <table className="w-full text-[11px] border text-left">
+      <div className="grid gap-3 md:hidden">
+        {displayedItems.map((item) => {
+          const stage = getStageByFilter(item, filter);
+          if (!stage) return null;
+          const inStage = isInFilterStage(item);
+          const isOutsideCutting = filter.toLowerCase() === "cutting" && item.jobWorkType === "Outside Company";
+          const canAct = filter !== "production" && inStage && stage.status !== "Completed" && !isOutsideCutting && ((filter.toLowerCase() !== "stitching" && filter.toLowerCase() !== "checking") || allSameStage);
+          const itemActions = [];
+          if (canAct && (stage.status === "Yet to Start" || stage.status === "Paused")) itemActions.push({ label: stage.status === "Paused" ? "Resume" : "Start", onClick: () => openItemAction(item, stage, "start") });
+          if (canAct && stage.status === "In Progress") itemActions.push({ label: "Pause", onClick: () => openItemAction(item, stage, "pause"), tone: "danger" }, { label: "Next", onClick: () => openItemAction(item, stage, "next") });
+          const selectable = filter !== "production" && allSameStage && canAct;
+          return <MobileMasterCard key={item._id} title={item.itemId?.itemName || "Unnamed item"} subtitle={item.itemId?.skuCode || "No SKU"} status={stage.status === "Completed" ? stage.status : `${stage.stage} - ${stage.status}`} selected={selectedItems.includes(item._id)} onSelect={selectable ? () => handleCheckboxChange(item._id) : undefined} fields={[{label:"Type",value:item.type||"-"},{label:"Part",value:item.partName||"-"},{label:"Size",value:`${fmt(item.height)} × ${fmt(item.width)}`},{label:"Quantity",value:item.grams?fmt(item.weight):fmt(item.qty)},{label:"Location",value:item.itemId?.location?.locationId||"-"},{label:"Cutting",value:item.cuttingType||"-"}]} actions={itemActions} />;
+        })}
+        {displayedItems.length === 0 && <p className="py-4 text-center text-sm text-gray-500">No product details available.</p>}
+      </div>
+
+      {/* Desktop table */}
+      <table className="hidden w-full text-[11px] border text-left md:table">
         <thead className="bg-primary/70">
           <tr>
             {filter !== "production" && allSameStage && (
@@ -469,3 +493,9 @@ const JobDetails = ({ MI, filter, fetchMis }) => {
 };
 
 export default JobDetails;
+
+JobDetails.propTypes = {
+  MI: PropTypes.shape({ _id: PropTypes.string, itemDetails: PropTypes.arrayOf(PropTypes.object) }).isRequired,
+  filter: PropTypes.string.isRequired,
+  fetchMis: PropTypes.func.isRequired,
+};

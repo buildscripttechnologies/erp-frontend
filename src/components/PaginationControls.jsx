@@ -48,7 +48,7 @@ const PaginationControls = ({
   return (
     <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:justify-between items-center text-sm">
       {/* Entries per page */}
-      <div className="flex items-center gap-2">
+      <div className="hidden items-center gap-2 sm:flex">
         <label htmlFor="entries" className="text-[#292926] font-medium">
           Entries per page:
         </label>
@@ -67,45 +67,50 @@ const PaginationControls = ({
       </div>
 
       {/* Showing count */}
-      <div className="text-[#292926] font-medium text-center sm:text-left">
+      <div className="hidden text-[#292926] font-medium text-center sm:block sm:text-left">
         Showing {totalResults === 0 ? 0 : start} to {end} of {totalResults}{" "}
         entries
       </div>
 
       {/* Pagination Controls */}
-      <div className="flex flex-wrap gap-2 items-center justify-center">
+      <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-center">
         {/* Prev */}
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage <= 1}
-          className="px-4 py-1 rounded text-base bg-[#d8b76a]/20 hover:bg-[#d8b76a] disabled:opacity-50 disabled:cursor-not-allowed"
+          className="min-h-11 px-4 py-2 rounded-lg text-sm font-semibold bg-[#d8b76a]/20 hover:bg-[#d8b76a] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Prev
         </button>
 
         {/* Page Numbers */}
-        {visiblePages.map((page, index) => (
-          <button
-            key={index}
-            disabled={page === "..."}
-            onClick={() => typeof page === "number" && onPageChange(page)}
-            className={`px-4 py-1 rounded text-base ${
-              page === currentPage
-                ? "bg-[#d8b76a] text-white font-semibold"
-                : "bg-[#d8b76a]/20 hover:bg-[#d8b76a]/40"
-            } ${
-              page === "..." ? "cursor-default opacity-50" : "cursor-pointer"
-            }`}
-          >
-            {page}
-          </button>
-        ))}
+        <span className="text-sm font-semibold text-secondary sm:hidden">
+          Page {currentPage} of {Math.max(totalPages, 1)}
+        </span>
+        <div className="hidden gap-2 sm:flex">
+          {visiblePages.map((page, index) => (
+            <button
+              key={index}
+              disabled={page === "..."}
+              onClick={() => typeof page === "number" && onPageChange(page)}
+              className={`min-h-10 px-4 py-2 rounded text-base ${
+                page === currentPage
+                  ? "bg-[#d8b76a] text-white font-semibold"
+                  : "bg-[#d8b76a]/20 hover:bg-[#d8b76a]/40"
+              } ${
+                page === "..." ? "cursor-default opacity-50" : "cursor-pointer"
+              }`}
+            >
+              {page}
+            </button>
+          ))}
+        </div>
 
         {/* Next */}
         <button
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage >= totalPages}
-          className="px-4 py-1 rounded text-base bg-[#d8b76a]/20 hover:bg-[#d8b76a] disabled:opacity-50 disabled:cursor-not-allowed"
+          className="min-h-11 px-4 py-2 rounded-lg text-sm font-semibold bg-[#d8b76a]/20 hover:bg-[#d8b76a] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Next
         </button>

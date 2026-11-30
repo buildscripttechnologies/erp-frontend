@@ -17,6 +17,7 @@ import { FaBarcode } from "react-icons/fa";
 import { useRef } from "react";
 import MIdetails from "../materialIssue/Midetails";
 import JobDetails from "../jobWork/JobDetails";
+import MobileJobCards from "../jobWork/MobileJobCards.jsx";
 
 // import UpdateMI from "./UpdateMI";
 // import Add from "./Add";
@@ -163,7 +164,9 @@ const ProductionList = () => {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded border border-primary shadow-sm">
+      <MobileJobCards jobs={mi} stage="Production" filter="production" expandedId={expandedMIId} setExpandedId={setExpandedMIId} fetchJobs={fetchMis} getStatus={(_, __, job) => job.status || "Pending"} />
+
+      <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="min-w-full text-[11px] ">
           <thead className="bg-primary  text-secondary text-left whitespace-nowrap">
             <tr>

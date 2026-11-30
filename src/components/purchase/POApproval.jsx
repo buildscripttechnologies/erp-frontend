@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import MobileMasterCard from "../MobileMasterCard.jsx";
 import axios from "../../utils/axios";
 import toast from "react-hot-toast";
 import { FiEdit, FiTrash2, FiPlus, FiSearch, FiX } from "react-icons/fi";
@@ -261,7 +262,8 @@ const POApprovel = ({ isOpen }) => {
         />
       )} */}
 
-      <div className="relative overflow-x-auto  overflow-y-auto rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">{pos.map((po) => <MobileMasterCard key={po._id} title={po.poNo} subtitle={po.vendor?.vendorName||"No vendor"} status={po.status} fields={[{label:"Amount",value:`₹${Number(po.totalAmount||0).toFixed(3)}`},{label:"With GST",value:`₹${Number(po.totalAmountWithGst||0).toFixed(3)}`},{label:"Email",value:po.emailSent?"Sent":"Not sent"}]} actions={po.status !== "rejected" && po.status !== "pending" ? [{label:"Download",onClick:()=>handleDownload(po)}] : []} />)}</div>
+      <div className="relative hidden overflow-x-auto overflow-y-auto rounded border border-primary shadow-sm md:block">
         <div className={` ${isOpen ? `max-w-[40.8vw]` : `max-w-[98vw]`}`}>
           <table
             className={"text-[11px] whitespace-nowrap min-w-[100vw] capitalize"}

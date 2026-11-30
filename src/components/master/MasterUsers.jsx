@@ -31,6 +31,7 @@ import { debounce, set } from "lodash";
 import { useRef } from "react";
 import { BeatLoader, PulseLoader } from "react-spinners";
 import { TbRestore } from "react-icons/tb";
+import MobileMasterCard from "../MobileMasterCard.jsx";
 
 export default function MasterUsers() {
   const { hasPermission } = useAuth();
@@ -776,7 +777,19 @@ export default function MasterUsers() {
           )}
 
           {/* Table */}
-          <div className="bg-white rounded border border-[#d8b76a]  overflow-x-auto">
+          <div className="grid gap-3 md:hidden">
+            {users.map((u) => (
+              <MobileMasterCard key={u.id} title={u.fullName} subtitle={u.username}
+                status={u.status} selected={selected.includes(u.id)}
+                onSelect={restore ? () => handleSelect(u.id) : undefined}
+                fields={[{ label: "Role", value: u.userType || "-" }, { label: "Mobile", value: u.mobile || "-" }, { label: "Email", value: u.email || "-" }, { label: "Verified", value: u.isVerified ? "Yes" : "No" }]}
+                onView={!restore && hasPermission("User", "update") ? () => setPermissionUser(u) : undefined}
+                onEdit={hasPermission("User", "update") && !restore ? () => handleEdit(u) : undefined}
+                onRestore={restore ? () => handleRestore(u.id) : undefined}
+                onDelete={hasPermission("User", "delete") ? () => restore ? handlePermanentDelete(u.id) : handleDelete(u.id) : undefined} />
+            ))}
+          </div>
+          <div className="hidden bg-white rounded border border-[#d8b76a] overflow-x-auto md:block">
             <table className="min-w-full text-[11px]  whitespace-nowrap">
               <thead className="bg-[#d8b76a] text-[#292927] text-left">
                 <tr>

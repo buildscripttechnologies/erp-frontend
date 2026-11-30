@@ -1,5 +1,6 @@
 // StageModal.jsx
-import React, { useState } from "react";
+import { useState } from "react";
+import PropTypes from "prop-types";
 import toast from "react-hot-toast";
 import axios from "../../utils/axios";
 import { BeatLoader } from "react-spinners";
@@ -78,7 +79,7 @@ const StageModal = ({
         return { ...current, status: "In Progress" };
       case "pause":
         return { ...current, status: "Paused" };
-      case "next":
+      case "next": {
         const nextStageName = getNextStageName(itm);
 
         if (nextStageName === "Completed") {
@@ -93,6 +94,7 @@ const StageModal = ({
           completedStage: { ...current, status: "Completed" },
           newStage: { stage: nextStageName, status: "Yet to Start" },
         };
+      }
 
       default:
         return current;
@@ -131,8 +133,6 @@ const StageModal = ({
       }
 
       // 🟢 Collect latest stages
-      const latestStages = allItems.map((it) => getCurrentStage(it));
-
       // 🟢 Determine action
       const currentAction = isBulk ? bulkAction : item?.action;
 
@@ -225,7 +225,7 @@ const StageModal = ({
           {it.partName || "-"}
         </td>
         <td className="px-2 py-1 border-r border-primary">
-          {it.grams ? `${it.grams / 1000} kg` : it.qty || "-"}
+          {it.grams ? `${Number(it.grams / 1000).toFixed(3)} kg` : Number(it.qty || 0).toFixed(3)}
         </td>
         <td className="px-2 py-1 border-r border-primary">
           {it.height || "-"}
@@ -244,8 +244,8 @@ const StageModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="bg-white rounded-lg shadow-lg w-full max-w-4xl p-6 ">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
+      <div className="max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-lg sm:max-w-4xl sm:rounded-lg sm:p-6">
         <h2 className="text-lg font-bold mb-4 text-primary">Confirm Update</h2>
 
         <p className="mb-4 text-sm text-gray-700">
@@ -275,8 +275,17 @@ const StageModal = ({
           )}
         </p>
 
-        <div className="overflow-x-auto mb-4">
-          <table className="w-full text-xs border border-primary  whitespace-nowrap">
+        <div className="mb-4 grid gap-2 md:hidden">
+          {(isBulk ? items : [item]).filter(Boolean).map((it) => {
+            const current = getCurrentStage(it);
+            const finalStage = getFinalStage(it);
+            const next = finalStage?.newStage || finalStage;
+            return <div key={it._id} className="rounded-xl border border-primary/50 bg-primary/5 p-3 text-sm"><p className="font-bold text-secondary">{it.itemId?.itemName || "Unnamed item"}</p><p className="text-xs text-gray-600">{it.itemId?.skuCode || "No SKU"} · {it.partName || "No part"}</p><div className="mt-2 grid grid-cols-2 gap-2 text-xs"><span><b>Qty:</b> {it.grams ? `${Number(it.grams / 1000).toFixed(3)} kg` : Number(it.qty || 0).toFixed(3)}</span><span><b>Size:</b> {it.height || "-"} × {it.width || "-"}</span><span><b>Current:</b> {current ? `${current.stage} - ${current.status}` : "-"}</span><span><b>Next:</b> {next?.stage === "Completed" ? next.stage : `${next?.stage || "-"} - ${next?.status || "-"}`}</span></div></div>;
+          })}
+        </div>
+
+        <div className="hidden overflow-x-auto mb-4 md:block">
+          <table className="w-full text-xs border border-primary whitespace-nowrap">
             <thead className="bg-primary/70 text-black text-left">
               <tr>
                 <th className="px-2 py-1">#</th>
@@ -310,15 +319,15 @@ const StageModal = ({
           />
         </div>
 
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 pb-[env(safe-area-inset-bottom)]">
           <button
-            className="px-4 py-2 text-sm bg-gray-200 rounded hover:bg-gray-300 cursor-pointer"
+            className="min-h-11 px-4 py-2 text-sm bg-gray-200 rounded-xl hover:bg-gray-300 cursor-pointer"
             onClick={onClose}
           >
             Cancel
           </button>
           <button
-            className="flex items-center px-4 py-2 text-sm bg-primary text-secondary rounded hover:bg-primary/80 font-semibold cursor-pointer"
+            className="flex min-h-11 items-center px-4 py-2 text-sm bg-primary text-secondary rounded-xl hover:bg-primary/80 font-semibold cursor-pointer"
             onClick={handleSave}
           >
             {loading ? (
@@ -337,3 +346,11 @@ const StageModal = ({
 };
 
 export default StageModal;
+
+StageModal.propTypes = {
+  open: PropTypes.bool.isRequired, onClose: PropTypes.func.isRequired,
+  item: PropTypes.object, items: PropTypes.arrayOf(PropTypes.object),
+  bulkAction: PropTypes.string, fetchData: PropTypes.func.isRequired,
+  miId: PropTypes.string.isRequired,
+  MI: PropTypes.shape({ itemDetails: PropTypes.arrayOf(PropTypes.object), readyForStitching: PropTypes.bool, readyForChecking: PropTypes.bool }).isRequired,
+};

@@ -15,6 +15,7 @@ import { useRef } from "react";
 import AddAccessories from "./AddAccessories";
 import UpdateAccessories from "./UpdateAccessories";
 import AttachmentsModal2 from "../../AttachmentsModal2";
+import MobileMasterCard from "../../MobileMasterCard.jsx";
 
 const AccessoriesList = () => {
   const { hasPermission } = useAuth();
@@ -179,7 +180,8 @@ const AccessoriesList = () => {
         />
       )}
 
-      <div className="overflow-x-auto rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">{accessories.map((item)=><MobileMasterCard key={item._id} title={item.accessoryName} subtitle={item.category||"No category"} fields={[{label:"Stock",value:Number(item.stockQty||0).toFixed(3)},{label:"Price",value:`₹${Number(item.price||0).toFixed(3)}`},{label:"UOM",value:item.UOM?.unitName||"-"},{label:"Vendor",value:item.vendor?.vendorName||"-"}]} actions={Array.isArray(item.file)&&item.file.length?[{label:"Files",onClick:()=>setOpenAttachments(item.file)}]:[]} onEdit={hasPermission("Accessories List","update")?()=>setEditAccessory(item):undefined} onDelete={hasPermission("Accessories List","delete")?()=>handleDelete(item._id):undefined}/>)}</div>
+      <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="min-w-full text-[11px]  whitespace-nowrap">
           <thead className="bg-primary  text-secondary text-left whitespace-nowrap">
             <tr>

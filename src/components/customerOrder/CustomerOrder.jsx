@@ -1,5 +1,6 @@
 // src/components/BOMMaster.jsx
 import React, { useEffect, useState } from "react";
+import MobileMasterCard from "../MobileMasterCard.jsx";
 import axios from "../../utils/axios";
 import toast from "react-hot-toast";
 import { FiEdit, FiTrash2, FiPlus, FiSearch, FiX } from "react-icons/fi";
@@ -172,7 +173,8 @@ const CustomerOrder = ({ isOpen }) => {
           )}
         </div>
 
-        <div className="relative overflow-x-auto  overflow-y-auto rounded border border-primary shadow-sm">
+        <div className="grid gap-3 md:hidden">{BOMs.map((order) => <MobileMasterCard key={order._id} title={order.productName} subtitle={`${order.bomNo||"No BOM"} · ${order.partyName||"No party"}`} status={order.status} fields={[{label:"Order Qty",value:order.orderQty||0},{label:"Rate",value:`₹${Number(order.manualRate||0).toFixed(3)}`},{label:"Amount",value:`₹${Number(order.totalManualRateWithGst||0).toFixed(3)}`},{label:"Delivery",value:order.deliveryDate?new Date(order.deliveryDate).toLocaleDateString("en-IN"):"-"}]} actions={[{label:"Download",onClick:()=>handleDownload(order)}]} />)}</div>
+        <div className="relative hidden overflow-x-auto overflow-y-auto rounded border border-primary shadow-sm md:block">
           <div className={` ${isOpen ? `max-w-[40.8vw]` : `max-w-[98vw]`}`}>
             <table
               className={

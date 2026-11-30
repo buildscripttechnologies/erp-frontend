@@ -59,7 +59,7 @@ import { TbNeedleThread } from "react-icons/tb";
 import { PiEyedropperSampleFill, PiMoneyWavy } from "react-icons/pi";
 import { CiInboxOut } from "react-icons/ci";
 import { useTabs } from "../context/TabsContext";
-export function Sidebar({ isOpen }) {
+export function Sidebar({ isOpen, onNavigate }) {
   const navigate = useNavigate();
   const { logout, hasPermission } = useAuth();
   let tabs;
@@ -424,7 +424,7 @@ export function Sidebar({ isOpen }) {
     return (
       <div>
         <div
-          className="flex items-center gap-3 px-1 py-0.5 hover:bg-gray-100 rounded cursor-pointer text-sm"
+          className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm cursor-pointer transition hover:bg-gray-100 active:bg-primary/20"
           onClick={() => {
             if (subMenu) {
               toggleMenu(label);
@@ -434,6 +434,7 @@ export function Sidebar({ isOpen }) {
               } else {
                 navigate(path);
               }
+              onNavigate?.();
             }
           }}
         >
@@ -470,7 +471,7 @@ export function Sidebar({ isOpen }) {
 
   return (
     <aside
-      className={`fixed top-0 left-0 z-50 h-full w-60 bg-white shadow-xl drop-shadow-xl transform ${
+      className={`fixed top-0 left-0 z-50 h-dvh w-[86vw] max-w-80 md:w-60 bg-white shadow-xl drop-shadow-xl transform ${
         isOpen ? "translate-x-0" : "-translate-x-full"
       } transition-transform duration-300 ease-in-out overflow-y-auto `}
     >

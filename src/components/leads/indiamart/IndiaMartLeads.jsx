@@ -851,7 +851,22 @@ const IndiaMartLeads = () => {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-primary/30 bg-white shadow-sm">
+      <div className="grid gap-3 md:hidden">
+        {visibleLeads.map((lead, index) => {
+          const key = getLeadKey(lead);
+          const sourceLabel = QUERY_TYPE_MAP[lead.QUERY_TYPE] || lead.QUERY_TYPE || "-";
+          return <article key={key||index} className={`rounded-2xl border border-primary/30 bg-white p-4 shadow-sm ${getReminderState(lead.management.nextFollowUp).rowClasses}`}>
+            <div className="flex items-start gap-3"><input type="checkbox" className="mt-1 h-5 w-5 accent-primary" checked={selectedIds.includes(key)} onChange={()=>toggleSelectLead(lead)}/><div className="min-w-0 flex-1"><h3 className="truncate font-bold text-secondary">{lead.SENDER_NAME||"Unnamed lead"}</h3><p className="text-xs text-gray-500">{sourceLabel} · {formatLocation(lead)}</p></div><span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${getReminderState(lead.management.nextFollowUp).classes}`}>{getReminderState(lead.management.nextFollowUp).label}</span></div>
+            <div className="mt-3 rounded-xl bg-gray-50 p-3"><p className="font-semibold text-secondary">{lead.rawData?.SUBJECT||"No subject"}</p><p className="mt-1 line-clamp-3 text-xs text-gray-600">{lead.rawData?.QUERY_MESSAGE?.replaceAll("<br>"," ")?.trim()||"No query message"}</p></div>
+            <div className="mt-3 grid grid-cols-2 gap-3"><label className="text-xs font-semibold text-gray-600">Status<select value={lead.management.status} onChange={(e)=>updateLeadManagement(lead,{status:e.target.value})} className={`mt-1 w-full rounded-xl border px-2 py-2 text-xs font-semibold ${getStatusClasses(lead.management.status)}`}>{STATUS_OPTIONS.map((item)=><option key={item}>{item}</option>)}</select></label><label className="text-xs font-semibold text-gray-600">Priority<select value={lead.management.priority} onChange={(e)=>updateLeadManagement(lead,{priority:e.target.value})} className={`mt-1 w-full rounded-xl border px-2 py-2 text-xs font-semibold ${getPriorityClasses(lead.management.priority)}`}>{PRIORITY_OPTIONS.map((item)=><option key={item}>{item}</option>)}</select></label></div>
+            <dl className="mt-3 grid grid-cols-2 gap-2 text-xs"><div><dt className="font-semibold text-gray-500">Owner</dt><dd>{lead.management.owner||"-"}</dd></div><div><dt className="font-semibold text-gray-500">Follow-up</dt><dd>{lead.management.nextFollowUp?formatDateTime(lead.management.nextFollowUp):"Not scheduled"}</dd></div><div><dt className="font-semibold text-gray-500">Mobile</dt><dd>{lead.SENDER_MOBILE||"-"}</dd></div><div><dt className="font-semibold text-gray-500">Email</dt><dd className="truncate">{lead.SENDER_EMAIL||"-"}</dd></div></dl>
+            <div className="mt-4 flex gap-2 border-t border-gray-100 pt-3"><button onClick={()=>setSelectedLead(lead)} className="min-h-11 flex-1 rounded-xl bg-primary font-bold text-secondary">Manage</button>{lead.SENDER_MOBILE&&<a href={`tel:${lead.SENDER_MOBILE}`} className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary"><FiPhone/></a>}{lead.SENDER_EMAIL&&<a href={`mailto:${lead.SENDER_EMAIL}`} className="grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary"><FiMail/></a>}{getWhatsappHref(lead)&&<a href={getWhatsappHref(lead)} target="_blank" rel="noreferrer" className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><FiMessageSquare/></a>}</div>
+          </article>;
+        })}
+        {!loading&&visibleLeads.length===0&&<p className="py-8 text-center text-sm text-gray-500">No leads found.</p>}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-2xl border border-primary/30 bg-white shadow-sm md:block">
         <table className="min-w-full text-[12px]">
           <thead className="bg-primary/95 text-left text-secondary">
             <tr className="whitespace-nowrap">

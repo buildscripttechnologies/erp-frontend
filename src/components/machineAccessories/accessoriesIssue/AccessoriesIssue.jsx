@@ -17,6 +17,7 @@ import { FaFileDownload } from "react-icons/fa";
 import { PulseLoader } from "react-spinners";
 import IssueDetails from "./IssueDetails";
 import { generateIssueSlip } from "./generateIssueSlip";
+import MobileMasterCard from "../../MobileMasterCard.jsx";
 
 // import AddAccessories from "./AddAccessories";
 // import UpdateAccessories from "./UpdateAccessories";
@@ -186,7 +187,8 @@ const AccessoriesIssue = () => {
         <Issue onClose={() => setFormOpen(false)} onAdded={fetchAccessories} />
       )}
 
-      <div className="overflow-x-auto rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">{accessories.map((item)=><MobileMasterCard key={item._id} title={item.issueNo} subtitle={`${item.personName||"No person"} · ${item.department||"No department"}`} fields={[{label:"Reason",value:item.issueReason||"-"},{label:"Received By",value:item.receivedBy||"-"},{label:"Supervisor",value:item.supervisor||"-"},{label:"Issued By",value:item.createdBy?.fullName||"-"}]} actions={[{label:downloading?"Loading…":"Download",onClick:()=>handleDownload(item)}]} expanded={expandedAccessoryId===item._id} onView={()=>setExpandedAccessoryId(expandedAccessoryId===item._id?null:item._id)} onDelete={hasPermission("Accessories Issue","delete")?()=>handleDelete(item._id):undefined}><IssueDetails accessoriesData={item.accessories}/></MobileMasterCard>)}</div>
+      <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="min-w-full text-[11px]  whitespace-nowrap">
           <thead className="bg-primary  text-secondary text-left whitespace-nowrap">
             <tr>

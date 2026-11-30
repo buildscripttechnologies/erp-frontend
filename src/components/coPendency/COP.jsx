@@ -1,5 +1,6 @@
 // src/components/BOMMaster.jsx
 import React, { useEffect, useState } from "react";
+import MobileMasterCard from "../MobileMasterCard.jsx";
 import axios from "../../utils/axios";
 import toast from "react-hot-toast";
 import { FiEdit, FiTrash2, FiPlus, FiSearch, FiX } from "react-icons/fi";
@@ -177,7 +178,8 @@ const COP = ({ isOpen }) => {
           </div>
         </div>
 
-        <div className="relative overflow-x-auto  overflow-y-auto rounded border border-primary shadow-sm">
+        <div className="grid gap-3 md:hidden">{COs.map((co) => <MobileMasterCard key={co._id} title={co.coNo} subtitle={`${co.productName||"No product"} · ${co.partyName||"No party"}`} status={co.status} fields={[{label:"Order Qty",value:co.orderQty||0},{label:"Rate",value:`₹${Number(co.manualRate||0).toFixed(3)}`},{label:"Delivery",value:co.deliveryDate?new Date(co.deliveryDate).toLocaleDateString("en-IN"):"-"}]} actions={hasPermission("CO Pendency","update")&&co.status==="Pending"?[{label:"Approve",onClick:()=>setBomModalItem(co)},{label:"Reject",onClick:()=>handleReject(co._id),tone:"danger"}]:[]} />)}</div>
+        <div className="relative hidden overflow-x-auto overflow-y-auto rounded border border-primary shadow-sm md:block">
           <div className={` ${isOpen ? `max-w-[40.8vw]` : `max-w-[98vw]`}`}>
             <table
               className={

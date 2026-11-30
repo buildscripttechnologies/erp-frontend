@@ -30,6 +30,7 @@ import { exportFGToExcel, exportFGToPDF } from "../../../utils/exportData";
 import { BeatLoader, PulseLoader } from "react-spinners";
 import { TbRestore } from "react-icons/tb";
 import { Tooltip } from "react-tooltip";
+import MobileMasterCard from "../../MobileMasterCard.jsx";
 
 const renderNestedMaterials = (
   materials,
@@ -719,7 +720,51 @@ const FgMaster = ({ isOpen }) => {
         />
       )}
 
-      <div className="relative overflow-x-auto  overflow-y-auto rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">
+        {fgs.map((fg) => (
+          <MobileMasterCard
+            key={fg.id}
+            title={fg.itemName}
+            subtitle={`${fg.skuCode || "No SKU"} · ${fg.description || "No description"}`}
+            status={fg.status}
+            selected={selected.includes(fg.id)}
+            onSelect={restore ? () => handleSelect(fg.id) : undefined}
+            expanded={expandedFgId === fg.id}
+            onView={() =>
+              setExpandedFgId(expandedFgId === fg.id ? null : fg.id)
+            }
+            fields={[
+              { label: "Location", value: fg.location || "-" },
+              { label: "UOM", value: fg.uom || "-" },
+              { label: "Unit Rate", value: `₹${Number(fg.unitRate || 0).toFixed(3)}` },
+              { label: "B2B Rate", value: `₹${Number(fg.unitB2BRate || 0).toFixed(3)}` },
+            ]}
+            onEdit={
+              hasPermission("FG", "update") && !restore
+                ? () => setEditingFg(fg)
+                : undefined
+            }
+            onRestore={restore ? () => handleRestore(fg.id) : undefined}
+            onDelete={
+              hasPermission("FG", "delete")
+                ? () =>
+                    restore
+                      ? handlePermanentDelete(fg.id)
+                      : handleDelete(fg.id)
+                : undefined
+            }
+          >
+            <dl className="grid grid-cols-2 gap-3 text-sm">
+              <div><dt className="text-gray-500">HSN/SAC</dt><dd className="font-semibold">{fg.hsnOrSac || "-"}</dd></div>
+              <div><dt className="text-gray-500">GST</dt><dd className="font-semibold">{fg.gst || 0}%</dd></div>
+              <div><dt className="text-gray-500">Raw Materials</dt><dd className="font-semibold">{fg.rm?.length || 0}</dd></div>
+              <div><dt className="text-gray-500">SFG Items</dt><dd className="font-semibold">{fg.sfg?.length || 0}</dd></div>
+            </dl>
+          </MobileMasterCard>
+        ))}
+      </div>
+
+      <div className="relative hidden overflow-x-auto overflow-y-auto rounded border border-primary shadow-sm md:block">
         <div className={` ${isOpen ? `max-w-[40.8vw]` : `max-w-[98vw]`}`}>
           <table className={"text-[11px] whitespace-nowrap min-w-[100vw]"}>
             <thead className="bg-primary text-secondary text-left ">

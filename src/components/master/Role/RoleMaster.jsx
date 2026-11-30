@@ -15,6 +15,7 @@ import { debounce } from "lodash";
 import { useRef } from "react";
 import { PulseLoader } from "react-spinners";
 import { TbRestore } from "react-icons/tb";
+import MobileMasterCard from "../../MobileMasterCard.jsx";
 
 const RoleMaster = () => {
   const { hasPermission } = useAuth();
@@ -289,7 +290,18 @@ const RoleMaster = () => {
       </div>
 
       {/* Table */}
-      <div className="overflow-auto border border-[#d8b76a] rounded text-left whitespace-nowrap">
+      <div className="grid gap-3 md:hidden">
+        {roles.map((role) => (
+          <MobileMasterCard key={role._id} title={role.name}
+            status={role.isActive ? "Active" : "Inactive"} selected={selected.includes(role._id)}
+            onSelect={restore ? () => handleSelect(role._id) : undefined}
+            fields={[{ label: "Created By", value: role.createdBy?.fullName || "-" }]}
+            onEdit={hasPermission("Role", "update") && !restore ? () => setEditData(role) : undefined}
+            onRestore={restore ? () => handleRestore(role._id) : undefined}
+            onDelete={hasPermission("Role", "delete") ? () => restore ? handlePermanentDelete(role._id) : handleDelete(role._id) : undefined} />
+        ))}
+      </div>
+      <div className="hidden overflow-auto border border-[#d8b76a] rounded text-left whitespace-nowrap md:block">
         <table className="min-w-full text-[11px]">
           <thead className="bg-[#d8b76a] text-[#292926]">
             <tr>

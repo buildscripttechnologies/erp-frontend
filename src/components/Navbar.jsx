@@ -4,7 +4,7 @@ import { FaUserCircle } from "react-icons/fa";
 import { useAuth } from "../context/AuthContext";
 import { Tooltip } from "react-tooltip";
 
-export function Navbar({ isOpen, setIsOpen, title = "SmartFlow360" }) {
+export function Navbar({ isOpen, onToggleSidebar, title = "SmartFlow360" }) {
   const [showUser, setShowUser] = useState(false);
   const { user } = useAuth();
 
@@ -14,14 +14,15 @@ export function Navbar({ isOpen, setIsOpen, title = "SmartFlow360" }) {
 
   return (
     <div
-      className={`fixed w-full top-0 flex h-15 ${
-        isOpen ? `pl-63` : `pl-4`
-      } p-4 transition-transform duration-300 ease-in-out justify-between items-center  bg-[#fdfcf8] z-30`}
+      className={`mobile-safe-top fixed top-0 z-30 flex h-15 w-full items-center justify-between border-b border-primary/20 bg-[#fdfcf8]/95 px-3 backdrop-blur transition-[padding] duration-300 md:px-4 ${
+        isOpen ? "md:pl-63" : "md:pl-4"
+      }`}
     >
       {/* Sidebar Toggle */}
       <button
-        className="text-2xl text-[#292927] cursor-pointer"
-        onClick={() => setIsOpen(!isOpen)}
+        className="grid h-11 w-11 place-items-center rounded-full text-2xl text-[#292927] transition active:bg-primary/20 md:hover:bg-primary/10"
+        onClick={onToggleSidebar}
+        aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
       >
         {isOpen ? <FiX /> : <FiMenu />}
       </button>
@@ -29,9 +30,9 @@ export function Navbar({ isOpen, setIsOpen, title = "SmartFlow360" }) {
       <img
         src="/images/logo4.png"
         alt="smartflow360 logo"
-        className={`w-50 sm:ml-[10%] ${
-          isOpen ? `ml-5 hidden` : ``
-        } transition-transform `}
+        className={`h-auto w-36 object-contain sm:w-50 md:ml-[10%] ${
+          isOpen ? "md:ml-5 md:hidden" : ""
+        } transition-transform`}
       />
 
       {/* User Section */}
@@ -47,10 +48,14 @@ export function Navbar({ isOpen, setIsOpen, title = "SmartFlow360" }) {
 
         {/* Mobile View */}
         <div className="sm:hidden flex items-center justify-center">
-          <FaUserCircle
-            className="text-2xl cursor-pointer"
+          <button
+            type="button"
+            className="grid h-11 w-11 place-items-center rounded-full active:bg-primary/20"
             onClick={toggleShowUser}
-          />
+            aria-label="Open user menu"
+          >
+            <FaUserCircle className="text-2xl" />
+          </button>
           {showUser && (
             <div className="absolute right-0 mt-22 bg-white border rounded shadow-md p-2 z-50 min-w-[150px] text-sm">
               <div className="font-semibold text-[#292926]">

@@ -30,6 +30,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { debounce } from "lodash";
 import { useRef } from "react";
 import { TbRestore } from "react-icons/tb";
+import MobileMasterCard from "../MobileMasterCard.jsx";
 
 // export const baseurl = "http://localhost:5000";
 
@@ -642,8 +643,40 @@ const RmMaster = ({ isOpen }) => {
       </div>
 
       {/* Table */}
+      <div className="grid gap-3 md:hidden">
+        {rawMaterials.map((rm) => (
+          <MobileMasterCard
+            key={rm.id}
+            title={rm.itemName}
+            subtitle={`${rm.skuCode || "No SKU"} · ${rm.description || "No description"}`}
+            status={rm.status}
+            selected={selectedRMs.includes(rm.id)}
+            onSelect={restore ? () => handleSelectRM(rm.id) : undefined}
+            fields={[
+              { label: "Category", value: rm.itemCategory || "-" },
+              { label: "Location", value: rm.location || "-" },
+              { label: "Stock", value: `${(rm.stockQty || 0).toFixed(3)} ${rm.stockUOM || ""}` },
+              { label: "Rate", value: `₹${Number(rm.rate || 0).toFixed(3)}` },
+            ]}
+            onEdit={
+              hasPermission("RawMaterial", "update") && !restore
+                ? () => setEditData(rm)
+                : undefined
+            }
+            onRestore={restore ? () => handleRestore(rm.id) : undefined}
+            onDelete={
+              hasPermission("RawMaterial", "delete")
+                ? () =>
+                    restore
+                      ? handlePermanentDelete(rm.id)
+                      : handleDelete(rm.id)
+                : undefined
+            }
+          />
+        ))}
+      </div>
       <div
-        className={`relative overflow-x-auto  overflow-y-auto rounded border border-primary shadow-sm`}
+        className={`relative hidden overflow-x-auto overflow-y-auto rounded border border-primary shadow-sm md:block`}
       >
         <div className={` ${isOpen ? `max-w-[40.8vw]` : `max-w-[99vw]`}`}>
           <table className={`text-[11px] min-w-[100vw]`}>

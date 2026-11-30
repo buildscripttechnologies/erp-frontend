@@ -25,6 +25,7 @@ import PdfOptionsModal from "./PdfOptionsModal";
 import { TbRestore } from "react-icons/tb";
 import BomPdfTableModal from "../bom/BomPdfTableModal";
 import { generateMaterialSpecification } from "../../../utils/generateMaterialSpecification";
+import MobileMasterCard from "../../MobileMasterCard.jsx";
 
 const SampleMaster = ({ isOpen }) => {
   const { hasPermission } = useAuth();
@@ -427,7 +428,59 @@ const SampleMaster = ({ isOpen }) => {
             </button>
           )}
         </div>
-        <div className="relative overflow-x-auto  overflow-y-auto rounded border border-primary shadow-sm">
+        <div className="grid gap-3 md:hidden">
+          {Samples.map((sample) => (
+            <MobileMasterCard
+              key={sample._id}
+              title={sample.product?.name || "Unnamed Sample"}
+              subtitle={`${sample.sampleNo || "No sample number"} · ${sample.partyName || "No party"}`}
+              status={sample.isActive === false ? "Inactive" : "Active"}
+              selected={selected.includes(sample._id)}
+              onSelect={restore ? () => handleSelect(sample._id) : undefined}
+              expanded={expandedSampleId === sample._id}
+              onView={() =>
+                setExpandedSampleId(
+                  expandedSampleId === sample._id ? null : sample._id
+                )
+              }
+              fields={[
+                { label: "Size", value: `${sample.height || 0} × ${sample.width || 0} × ${sample.depth || 0}` },
+                { label: "GST", value: `${sample.gst || 0}%` },
+                { label: "Unit Rate", value: `₹${Number(sample.unitRate || 0).toFixed(3)}` },
+                { label: "B2B Rate", value: `₹${Number(sample.unitB2BRate || 0).toFixed(3)}` },
+              ]}
+              onEdit={
+                hasPermission("Sample", "update") && !restore
+                  ? () => setEditingSample(sample)
+                  : undefined
+              }
+              onRestore={restore ? () => handleRestore(sample._id) : undefined}
+              onDelete={
+                hasPermission("Sample", "delete")
+                  ? () =>
+                      restore
+                        ? handlePermanentDelete(sample._id)
+                        : handleDelete(sample._id)
+                  : undefined
+              }
+            >
+              <div className="overflow-x-auto rounded-xl bg-white">
+                <SampleDetailsSection SampleData={sample} />
+              </div>
+              {!restore && (
+                <button
+                  type="button"
+                  onClick={() => setPdfSample(sample)}
+                  className="mt-3 min-h-11 w-full rounded-xl bg-primary px-4 py-2 text-sm font-bold text-secondary"
+                >
+                  Download Sample PDF
+                </button>
+              )}
+            </MobileMasterCard>
+          ))}
+        </div>
+
+        <div className="relative hidden overflow-x-auto overflow-y-auto rounded border border-primary shadow-sm md:block">
           <div className={` ${isOpen ? `max-w-[40.8vw]` : `max-w-[98vw]`}`}>
             <table
               className={

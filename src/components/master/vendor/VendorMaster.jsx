@@ -30,6 +30,7 @@ import {
   generateEnvelopePdfWithoutBG,
 } from "./generateEnvelopePdf";
 import PreviewEnvelope from "../customer/EnvelopePreview";
+import MobileMasterCard from "../../MobileMasterCard.jsx";
 
 const VendorMaster = ({ isOpen }) => {
   const { hasPermission } = useAuth();
@@ -402,7 +403,22 @@ const VendorMaster = ({ isOpen }) => {
           )}
         </div>
 
-        <div className="relative overflow-x-auto  overflow-y-auto rounded border border-[#d8b76a] shadow-sm">
+        <div className="grid gap-3 md:hidden">
+          {vendors.map((v) => (
+            <MobileMasterCard key={v._id} title={v.vendorName} subtitle={v.vendorCode}
+              status={v.isActive ? "Active" : "Inactive"} selected={selected.includes(v._id)}
+              onSelect={restore ? () => handleSelect(v._id) : undefined}
+              expanded={expandedVendorId === v._id}
+              onView={() => setExpandedVendorId(expandedVendorId === v._id ? null : v._id)}
+              fields={[{ label: "City", value: v.city || "-" }, { label: "State", value: v.state || "-" }, { label: "GSTIN", value: v.gst || v.gstin || "-" }, { label: "PAN", value: v.pan || "-" }]}
+              onEdit={hasPermission("Vendor", "update") && !restore ? () => handleEdit(v) : undefined}
+              onRestore={restore ? () => handleRestore(v._id) : undefined}
+              onDelete={hasPermission("Vendor", "delete") ? () => restore ? handlePermanentDelete(v._id) : handleDelete(v._id) : undefined}>
+              <p className="text-sm text-gray-700">{v.address || "No address available"}</p>
+            </MobileMasterCard>
+          ))}
+        </div>
+        <div className="relative hidden overflow-x-auto overflow-y-auto rounded border border-[#d8b76a] shadow-sm md:block">
           <div className={` ${isOpen ? `max-w-[40.8vw]` : `max-w-[98vw]`}`}>
             <table className={"text-[11px] whitespace-nowrap min-w-[100vw]"}>
               <thead className="bg-[#d8b76a] text-[#292926] text-left ">

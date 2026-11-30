@@ -23,6 +23,7 @@ import { PulseLoader } from "react-spinners";
 import { TbRestore } from "react-icons/tb";
 import { Tooltip } from "react-tooltip";
 import BomPdfTableModal from "./BomPdfTableModal";
+import MobileMasterCard from "../../MobileMasterCard.jsx";
 
 const BomMaster = ({ isOpen }) => {
   const { hasPermission } = useAuth();
@@ -342,7 +343,57 @@ const BomMaster = ({ isOpen }) => {
           )}
         </div>
 
-        <div className="relative overflow-x-auto  overflow-y-auto rounded border border-primary shadow-sm">
+        <div className="grid gap-3 md:hidden">
+          {BOMs.map((bom) => (
+            <MobileMasterCard
+              key={bom._id}
+              title={bom.productName || "Unnamed BOM"}
+              subtitle={`${bom.bomNo || "No BOM number"} · ${bom.partyName || "No party"}`}
+              status={bom.isActive === false ? "Inactive" : "Active"}
+              selected={selected.includes(bom._id)}
+              onSelect={restore ? () => handleSelect(bom._id) : undefined}
+              expanded={expandedBOMId === bom._id}
+              onView={() =>
+                setExpandedBOMId(expandedBOMId === bom._id ? null : bom._id)
+              }
+              fields={[
+                { label: "Sample / FG", value: bom.sampleNo || "-" },
+                { label: "Order Qty", value: bom.orderQty || 0 },
+                { label: "Unit Rate", value: `₹${Number(bom.unitRate || 0).toFixed(3)}` },
+                { label: "B2B Rate", value: `₹${Number(bom.unitB2BRate || 0).toFixed(3)}` },
+              ]}
+              onEdit={
+                hasPermission("BOM", "update") && !restore
+                  ? () => setEditingBOM(bom)
+                  : undefined
+              }
+              onRestore={restore ? () => handleRestore(bom._id) : undefined}
+              onDelete={
+                hasPermission("BOM", "delete")
+                  ? () =>
+                      restore
+                        ? handlePermanentDelete(bom._id)
+                        : handleDelete(bom._id)
+                  : undefined
+              }
+            >
+              <div className="overflow-x-auto rounded-xl bg-white">
+                <BomDetailsSection bomData={bom} />
+              </div>
+              {!restore && (
+                <button
+                  type="button"
+                  onClick={() => setPdfBom(bom)}
+                  className="mt-3 min-h-11 w-full rounded-xl bg-primary px-4 py-2 text-sm font-bold text-secondary"
+                >
+                  Download BOM PDF
+                </button>
+              )}
+            </MobileMasterCard>
+          ))}
+        </div>
+
+        <div className="relative hidden overflow-x-auto overflow-y-auto rounded border border-primary shadow-sm md:block">
           <div className={` ${isOpen ? `max-w-[40.8vw]` : `max-w-[98vw]`}`}>
             <table
               className={

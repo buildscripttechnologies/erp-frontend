@@ -16,6 +16,7 @@ import { debounce } from "lodash";
 import { useRef } from "react";
 import { TbRestore } from "react-icons/tb";
 import { PulseLoader } from "react-spinners";
+import MobileMasterCard from "../../MobileMasterCard.jsx";
 
 const UomMaster = () => {
   const { hasPermission } = useAuth();
@@ -324,7 +325,18 @@ const UomMaster = () => {
         <AddUomModal onClose={() => setFormOpen(false)} onAdded={fetchUOMs} />
       )}
 
-      <div className="overflow-x-auto rounded border border-[#d8b76a] shadow-sm">
+      <div className="grid gap-3 md:hidden">
+        {uoms.map((uom) => (
+          <MobileMasterCard key={uom._id} title={uom.unitName} subtitle={uom.description}
+            status={uom.isActive ? "Active" : "Inactive"} selected={selected.includes(uom._id)}
+            onSelect={restore ? () => handleSelect(uom._id) : undefined}
+            fields={[{ label: "Created By", value: uom.createdBy?.fullName || "-" }]}
+            onEdit={hasPermission("UOM", "update") && !restore ? () => setEditUom(uom) : undefined}
+            onRestore={restore ? () => handleRestore(uom._id) : undefined}
+            onDelete={hasPermission("UOM", "delete") ? () => restore ? handlePermanentDelete(uom._id) : handleDelete(uom._id) : undefined} />
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto rounded border border-[#d8b76a] shadow-sm md:block">
         <table className="min-w-full text-[11px]  whitespace-nowrap">
           <thead className="bg-[#d8b76a]  text-[#292926] text-left whitespace-nowrap">
             <tr>

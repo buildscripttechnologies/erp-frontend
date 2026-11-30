@@ -18,6 +18,7 @@ import { FaBarcode } from "react-icons/fa";
 
 import { useRef } from "react";
 import UpdateStockModal from "./UpdateStockModal";
+import MobileMasterCard from "../MobileMasterCard.jsx";
 import { makeLabelPdf } from "./makeStickerPdf";
 import { ClipLoader, PulseLoader } from "react-spinners";
 
@@ -373,7 +374,11 @@ const MaterialInward = () => {
         />
       )}
 
-      <div className="overflow-x-auto rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">
+        {stocks.map((stock) => <MobileMasterCard key={stock._id} title={stock.itemName} subtitle={stock.skuCode} status={stock.movementType} fields={[{label:"Quantity",value:`${stock.qty>0?"+":""}${Number(stock.qty||0).toFixed(3)} ${stock.stockUOM||""}`},{label:"Warehouse",value:stock.warehouse||"-"},{label:"GRN",value:stock.grnNumber||"-"},{label:"Date",value:new Date(stock.date).toLocaleDateString("en-IN")}]} actions={[{label:generatingId===stock._id?"Loading…":"Barcode",onClick:()=>handlePrint(stock)}]} />)}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="min-w-full text-[11px]">
           <thead className="bg-primary text-secondary text-left whitespace-nowrap">
             <tr>

@@ -1,5 +1,6 @@
 // src/components/BOMMaster.jsx
 import React, { useEffect, useState } from "react";
+import MobileMasterCard from "../MobileMasterCard.jsx";
 import axios from "./../../utils/axios";
 import toast from "react-hot-toast";
 import { FiEdit, FiTrash2, FiPlus, FiSearch, FiX } from "react-icons/fi";
@@ -345,7 +346,8 @@ const QuotationMaster = ({ isOpen }) => {
           )}
         </div>
 
-        <div className="relative overflow-x-auto  overflow-y-auto rounded border border-primary shadow-sm">
+        <div className="grid gap-3 md:hidden">{BOMs.map((q) => <MobileMasterCard key={q._id} title={q.qNo} subtitle={q.party?.customerName||"No party"} status={q.isActive===false?"Inactive":"Active"} fields={[{label:"Date",value:q.date?new Date(q.date).toLocaleDateString("en-IN"):"-"},{label:"Created By",value:q.createdBy?.fullName||"-"}]} actions={[{label:"Download",onClick:()=>handlePreviewBom(q)}]} onEdit={hasPermission("Quotation Master","update")&&!restore?()=>setEditingBOM(q):undefined} onDelete={hasPermission("Quotation Master","delete")&&!restore?()=>handleDelete(q._id):undefined} />)}</div>
+        <div className="relative hidden overflow-x-auto overflow-y-auto rounded border border-primary shadow-sm md:block">
           <div className={` ${isOpen ? `max-w-[40.8vw]` : `max-w-[98vw]`}`}>
             <table
               className={

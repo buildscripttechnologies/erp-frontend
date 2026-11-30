@@ -15,6 +15,7 @@ import { debounce } from "lodash";
 import { useRef } from "react";
 import { TbRestore } from "react-icons/tb";
 import { PulseLoader } from "react-spinners";
+import MobileMasterCard from "../../MobileMasterCard.jsx";
 
 const LocationMaster = () => {
   const { hasPermission } = useAuth();
@@ -306,7 +307,18 @@ const LocationMaster = () => {
         />
       )}
 
-      <div className="overflow-x-auto rounded border border-[#d8b76a] shadow-sm">
+      <div className="grid gap-3 md:hidden">
+        {locations.map((loc) => (
+          <MobileMasterCard key={loc._id} title={loc.locationId} subtitle={`Store ${loc.storeNo || "-"}`}
+            status={loc.isActive ? "Active" : "Inactive"} selected={selectedLocations.includes(loc._id)}
+            onSelect={restore ? () => handleSelect(loc._id) : undefined}
+            fields={[{ label: "Store Room", value: loc.storeRoomNo || "-" }, { label: "Bin", value: loc.binNo || "-" }]}
+            onEdit={hasPermission("Location", "update") && !restore ? () => setEditingLocation(loc) : undefined}
+            onRestore={restore ? () => handleRestore(loc._id) : undefined}
+            onDelete={hasPermission("Location", "delete") ? () => restore ? handlePermanentDelete(loc._id) : handleDelete(loc._id) : undefined} />
+        ))}
+      </div>
+      <div className="hidden overflow-x-auto rounded border border-[#d8b76a] shadow-sm md:block">
         <table className="min-w-full text-[11px]">
           <thead className="bg-[#d8b76a] text-[#292926] text-left whitespace-nowrap">
             <tr>

@@ -218,7 +218,7 @@ export default function TabsBar({ isOpen = false }) {
 
   return (
     <div
-      className={`fixed w-full top-15 flex h-8 ${
+      className={`fixed w-full top-15 hidden md:flex h-8 ${
         isOpen ? `pl-63` : `pl-4`
       } p-4 transition-transform duration-300 ease-in-out border-b-2 bg-[#fdfcf8] border-primary justify-between items-center  z-30`}
     >

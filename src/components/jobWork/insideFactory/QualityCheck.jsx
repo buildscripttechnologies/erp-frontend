@@ -17,6 +17,7 @@ import { FaBarcode } from "react-icons/fa";
 import { useRef } from "react";
 import MIdetails from "../../materialIssue/Midetails";
 import JobDetails from "../JobDetails";
+import MobileJobCards from "../MobileJobCards.jsx";
 
 // import UpdateMI from "./UpdateMI";
 // import Add from "./Add";
@@ -186,7 +187,9 @@ const QualityCheck = () => {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded border border-primary shadow-sm">
+      <MobileJobCards jobs={mi} stage="Checking" filter="checking" expandedId={expandedMIId} setExpandedId={setExpandedMIId} fetchJobs={fetchMis} getStatus={getJobTableStatus} />
+
+      <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="min-w-full text-[11px] ">
           <thead className="bg-primary  text-secondary text-left whitespace-nowrap">
             <tr>

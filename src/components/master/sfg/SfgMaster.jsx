@@ -22,6 +22,7 @@ import { debounce } from "lodash";
 import { useRef } from "react";
 import SfgDetailsSection from "./SfgDetailsSection";
 import { TbRestore } from "react-icons/tb";
+import MobileMasterCard from "../../MobileMasterCard.jsx";
 import { PulseLoader } from "react-spinners";
 
 const renderNestedMaterials = (
@@ -600,7 +601,51 @@ const SfgMaster = ({ isOpen }) => {
         />
       )}
 
-      <div className="relative overflow-x-auto  overflow-y-auto rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">
+        {sfgs.map((sfg) => (
+          <MobileMasterCard
+            key={sfg.id}
+            title={sfg.itemName}
+            subtitle={`${sfg.skuCode || "No SKU"} · ${sfg.description || "No description"}`}
+            status={sfg.status}
+            selected={selected.includes(sfg.id)}
+            onSelect={restore ? () => handleSelect(sfg.id) : undefined}
+            expanded={expandedSfgId === sfg.id}
+            onView={() =>
+              setExpandedSfgId(expandedSfgId === sfg.id ? null : sfg.id)
+            }
+            fields={[
+              { label: "Category", value: sfg.itemCategory || "-" },
+              { label: "Location", value: sfg.location || "-" },
+              { label: "UOM", value: sfg.uom || "-" },
+              { label: "Base Price", value: `₹${Number(sfg.basePrice || 0).toFixed(3)}` },
+            ]}
+            onEdit={
+              hasPermission("SFG", "update") && !restore
+                ? () => setEditingSfg(sfg)
+                : undefined
+            }
+            onRestore={restore ? () => handleRestore(sfg.id) : undefined}
+            onDelete={
+              hasPermission("SFG", "delete")
+                ? () =>
+                    restore
+                      ? handlePermanentDelete(sfg.id)
+                      : handleDelete(sfg.id)
+                : undefined
+            }
+          >
+            <dl className="grid grid-cols-2 gap-3 text-sm">
+              <div><dt className="text-gray-500">HSN/SAC</dt><dd className="font-semibold">{sfg.hsnOrSac || "-"}</dd></div>
+              <div><dt className="text-gray-500">MOQ</dt><dd className="font-semibold">{sfg.moq || "-"}</dd></div>
+              <div><dt className="text-gray-500">Raw Materials</dt><dd className="font-semibold">{sfg.rm?.length || 0}</dd></div>
+              <div><dt className="text-gray-500">Nested SFG</dt><dd className="font-semibold">{sfg.sfg?.length || 0}</dd></div>
+            </dl>
+          </MobileMasterCard>
+        ))}
+      </div>
+
+      <div className="relative hidden overflow-x-auto overflow-y-auto rounded border border-primary shadow-sm md:block">
         <div className={` ${isOpen ? `max-w-[40.8vw]` : `max-w-[98vw]`}`}>
           <table className={"text-[11px] whitespace-nowrap min-w-[100vw]"}>
             <thead className="bg-primary text-secondary text-left ">

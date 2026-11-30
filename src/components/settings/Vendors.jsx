@@ -55,7 +55,7 @@ export default function Vendors() {
   };
 
   return (
-    <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-md">
+    <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-4 shadow-md sm:p-6">
       {/* Heading */}
       <h2 className="text-xl font-semibold text-primary mb-4">Outside Company Jobs Vendors</h2>
 
@@ -94,7 +94,8 @@ export default function Vendors() {
       </button>
 
       {/* Vendor List */}
-      <div className="mt-6 overflow-x-auto  rounded border border-primary shadow-sm">
+      <div className="mt-6 grid gap-3 md:hidden">{vendors.map((v)=><div key={v._id} className="rounded-xl border border-primary/40 p-3">{editingId===v._id?<div className="grid gap-2">{["name","gst","address","mobile"].map((field)=><input key={field} value={editForm[field]} placeholder={field} onChange={(e)=>setEditForm({...editForm,[field]:e.target.value})} className="rounded-xl border border-primary px-3 py-2"/>)}<div className="flex gap-2"><button onClick={()=>saveEdit(v._id)} className="min-h-11 flex-1 rounded-xl bg-primary font-bold text-secondary">Save</button><button onClick={cancelEdit} className="min-h-11 flex-1 rounded-xl bg-gray-100 font-bold">Cancel</button></div></div>:<div><div className="flex items-start justify-between"><div><p className="font-bold text-secondary">{v.name}</p><p className="text-sm text-gray-500">{v.mobile||"No mobile"}</p></div><div className="flex gap-2"><button onClick={()=>startEdit(v)} className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-600"><FiEdit2/></button><button onClick={()=>deleteVendor(v._id)} className="grid h-11 w-11 place-items-center rounded-xl bg-red-50 text-red-600"><FiTrash2/></button></div></div><dl className="mt-3 grid grid-cols-2 gap-2 text-sm"><div><dt className="text-xs font-semibold text-gray-500">GST</dt><dd>{v.gst||"-"}</dd></div><div><dt className="text-xs font-semibold text-gray-500">Address</dt><dd>{v.address||"-"}</dd></div></dl></div>}</div>)}</div>
+      <div className="mt-6 hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="w-full text-[11px]  overflow-hidden">
           <thead className="bg-primary text-secondary text-left whitespace-nowrap">
             <tr>

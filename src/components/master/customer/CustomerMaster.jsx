@@ -24,6 +24,7 @@ import { FiPrinter } from "react-icons/fi";
 import PreviewEnvelope from "./EnvelopePreview";
 import { PulseLoader } from "react-spinners";
 import { TbRestore } from "react-icons/tb";
+import MobileMasterCard from "../../MobileMasterCard.jsx";
 
 const CustomerMaster = ({ isOpen }) => {
   const { hasPermission } = useAuth();
@@ -359,7 +360,22 @@ const CustomerMaster = ({ isOpen }) => {
           )}
         </div>
 
-        <div className="relative overflow-x-auto  overflow-y-auto rounded border border-primary shadow-sm">
+        <div className="grid gap-3 md:hidden">
+          {customers.map((c) => (
+            <MobileMasterCard key={c._id} title={c.customerName} subtitle={c.customerCode}
+              status={c.isActive ? "Active" : "Inactive"} selected={selected.includes(c._id)}
+              onSelect={restore ? () => handleSelect(c._id) : undefined}
+              expanded={expandedCustomerId === c._id}
+              onView={() => setExpandedCustomerId(expandedCustomerId === c._id ? null : c._id)}
+              fields={[{ label: "City", value: c.city || "-" }, { label: "State", value: c.state || "-" }, { label: "GSTIN", value: c.gst || "-" }, { label: "PAN", value: c.pan || "-" }]}
+              onEdit={hasPermission("Customer", "update") && !restore ? () => setEditingCustomer(c) : undefined}
+              onRestore={restore ? () => handleRestore(c._id) : undefined}
+              onDelete={hasPermission("Customer", "delete") ? () => restore ? handlePermanentDelete(c._id) : handleDelete(c._id) : undefined}>
+              <p className="text-sm text-gray-700">{c.address || "No address available"}</p>
+            </MobileMasterCard>
+          ))}
+        </div>
+        <div className="relative hidden overflow-x-auto overflow-y-auto rounded border border-primary shadow-sm md:block">
           <div className={` ${isOpen ? `max-w-[40.8vw]` : `max-w-[98vw]`}`}>
             <table
               className={

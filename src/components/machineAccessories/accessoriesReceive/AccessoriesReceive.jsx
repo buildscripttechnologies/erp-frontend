@@ -13,6 +13,7 @@ import { debounce } from "lodash";
 
 import { useRef } from "react";
 import Receive from "./Receive";
+import MobileMasterCard from "../../MobileMasterCard.jsx";
 // import Receive from "./Receive";
 
 const AccessoriesReceive = () => {
@@ -176,7 +177,8 @@ const AccessoriesReceive = () => {
         />
       )}
 
-      <div className="overflow-x-auto rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">{accessories.map((item)=><MobileMasterCard key={item._id} title={item.accessory?.accessoryName} subtitle={item.accessory?.category||"No category"} fields={[{label:"Received Qty",value:Number(item.receiveQty||0).toFixed(3)},{label:"Stock Qty",value:Number(item.accessory?.stockQty||0).toFixed(3)},{label:"Price",value:`₹${Number(item.accessory?.price||0).toFixed(3)}`},{label:"Created By",value:item.createdBy?.fullName||"-"}]}/>)}</div>
+      <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="min-w-full text-[11px]  whitespace-nowrap">
           <thead className="bg-primary  text-secondary text-left whitespace-nowrap">
             <tr>

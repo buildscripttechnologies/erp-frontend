@@ -604,6 +604,7 @@ import { exportStockToPDF, exportToExcel } from "../../utils/exportData";
 
 import { TbTransfer } from "react-icons/tb";
 import StockTransfer from "./StockTransfer";
+import MobileMasterCard from "../MobileMasterCard.jsx";
 
 const StockRegister = () => {
   const { hasPermission } = useAuth();
@@ -964,7 +965,10 @@ const StockRegister = () => {
           {overallInventoryValue ? `TotalAmount : ₹${overallInventoryValue}` : ""}
         </p>
       </div>
-      <div className="overflow-x-auto rounded border border-primary shadow-sm">
+      <div className="grid gap-3 md:hidden">
+        {stocks.map((stock) => <MobileMasterCard key={stock._id||stock.skuCode} title={stock.itemName} subtitle={`${stock.skuCode||"No SKU"} · ${stock.type||"No type"}`} status={Number(stock.availableQty||0)<Number(stock.moq||0)?"Low Stock":"Available"} fields={[{label:"Stock",value:`${Number(stock.stockQty||0).toFixed(3)} ${stock.stockUOM||""}`},{label:"Available",value:Number(stock.availableQty||0).toFixed(3)},{label:"Damaged",value:Number(stock.damagedQty||0).toFixed(3)},{label:"MOQ",value:Number(stock.moq||0).toFixed(3)},{label:"Rate",value:`₹${Number(stock.rate||0).toFixed(3)}`},{label:"Inventory Value",value:`₹${Number(stock.inventoryValue||0).toFixed(3)}`}]} />)}
+      </div>
+      <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="min-w-full text-[11px]">
           <thead className="bg-primary text-secondary text-left whitespace-nowrap">
             <tr>
