@@ -153,12 +153,12 @@ const AddCO = ({ onClose, onSuccess }) => {
     setForm((prev) => ({
       ...prev,
       ...updatedForm,
-      unitRate: unitRate.toFixed(2),
-      unitB2BRate: unitB2BRate.toFixed(2),
-      unitD2CRate: unitD2CRate.toFixed(2),
-      totalRate: totalRate.toFixed(2),
-      totalB2BRate: totalB2BRate.toFixed(2),
-      totalD2CRate: totalD2CRate.toFixed(2),
+      unitRate: unitRate.toFixed(3),
+      unitB2BRate: unitB2BRate.toFixed(3),
+      unitD2CRate: unitD2CRate.toFixed(3),
+      totalRate: totalRate.toFixed(3),
+      totalB2BRate: totalB2BRate.toFixed(3),
+      totalD2CRate: totalD2CRate.toFixed(3),
     }));
   };
 

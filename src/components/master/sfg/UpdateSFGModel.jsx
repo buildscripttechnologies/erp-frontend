@@ -197,9 +197,9 @@ const UpdateSfgModal = ({ sfg, onClose, onUpdated }) => {
 
     return {
       ...updatedForm,
-      unitRate: Number(unitRate).toFixed(2),
-      unitB2BRate: Number(unitB2BRate).toFixed(2),
-      unitD2CRate: Number(unitD2CRate).toFixed(2),
+      unitRate: Number(unitRate).toFixed(3),
+      unitB2BRate: Number(unitB2BRate).toFixed(3),
+      unitD2CRate: Number(unitD2CRate).toFixed(3),
     };
   };
 

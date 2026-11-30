@@ -194,7 +194,7 @@
 //   const parseValue = (val) => {
 //     if (!val || val === "N/A") return 0;
 //     const num = parseFloat(val.replace(/[^0-9.]/g, ""));
-//     return isNaN(num) ? 0 : parseFloat(num.toFixed(2));
+//     return isNaN(num) ? 0 : parseFloat(num.toFixed(3));
 //   };
 
 //   return (
@@ -307,7 +307,7 @@
 //                                 ...row,
 //                                 isChecked: true,
 //                                 stockQty: parseFloat(
-//                                   (row.stockQty - deduction).toFixed(2)
+//                                   (row.stockQty - deduction).toFixed(3)
 //                                 ),
 //                               };
 //                             });
@@ -332,7 +332,7 @@
 //                                 ...row,
 //                                 isChecked: false,
 //                                 stockQty: parseFloat(
-//                                   (row.stockQty + deduction).toFixed(2)
+//                                   (row.stockQty + deduction).toFixed(3)
 //                                 ),
 //                               };
 //                             });
@@ -398,7 +398,7 @@
 //                                 }
 //                                 currentRow.isChecked = true;
 //                                 currentRow.stockQty = parseFloat(
-//                                   (currentRow.stockQty - deduction).toFixed(2)
+//                                   (currentRow.stockQty - deduction).toFixed(3)
 //                                 );
 //                                 setCheckedSkus((prev) => [
 //                                   ...prev,
@@ -407,7 +407,7 @@
 //                               } else {
 //                                 currentRow.isChecked = false;
 //                                 currentRow.stockQty = parseFloat(
-//                                   (currentRow.stockQty + deduction).toFixed(2)
+//                                   (currentRow.stockQty + deduction).toFixed(3)
 //                                 );
 //                                 setCheckedSkus((prev) =>
 //                                   prev.filter(
@@ -549,7 +549,7 @@
 //                                     isLowStock ? "bg-red-200" : "bg-green-100"
 //                                   }`}
 //                                 >
-//                                   {item.stockQty.toFixed(2)}
+//                                   {item.stockQty.toFixed(3)}
 //                                 </span>
 //                                 {isLowStock ? (
 //                                   <button
@@ -677,9 +677,9 @@
 //                         </td>
 //                         <td className="px-2 py-1 border-r border-primary">
 //                           {item.grams
-//                             ? `${parseFloat((item.grams / 1000).toFixed(4))} kg`
+//                             ? `${parseFloat((item.grams / 1000).toFixed(3))} kg`
 //                             : item.qty
-//                             ? parseFloat(Number(item.qty).toFixed(4))
+//                             ? parseFloat(Number(item.qty).toFixed(3))
 //                             : "-"}
 //                         </td>
 
@@ -1023,7 +1023,7 @@ const Add = ({ onClose, onAdded }) => {
     if (!val || val === "N/A") return 0;
     if (typeof val === "number") return val;
     const num = parseFloat(val.replace(/[^0-9.]/g, ""));
-    return isNaN(num) ? 0 : parseFloat(num.toFixed(2));
+    return isNaN(num) ? 0 : parseFloat(num.toFixed(3));
   };
 
   const getRowIssueQty = (row) => {
@@ -1352,7 +1352,7 @@ const Add = ({ onClose, onAdded }) => {
                                     isLowStock ? "bg-red-200" : "bg-green-100"
                                   }`}
                                 >
-                                  {currentStockQty.toFixed(2)}
+                                  {currentStockQty.toFixed(3)}
                                 </span>
                                 {isLowStock ? (
                                   <button
@@ -1480,9 +1480,9 @@ const Add = ({ onClose, onAdded }) => {
                         </td>
                         <td className="px-2 py-1 border-r border-primary">
                           {item.grams
-                            ? `${parseFloat((item.grams / 1000).toFixed(4))} kg`
+                            ? `${parseFloat((item.grams / 1000).toFixed(3))} kg`
                             : item.qty
-                            ? parseFloat(Number(item.qty).toFixed(4))
+                            ? parseFloat(Number(item.qty).toFixed(3))
                             : "-"}
                         </td>
                         {/* <td className="px-2 py-1 border-r border-primary">

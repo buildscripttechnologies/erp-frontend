@@ -146,7 +146,7 @@ const JobDetails = ({ MI, filter, fetchMis }) => {
     if (val === "N/A" || val === null || val === undefined) return "-";
     const num = Number(val);
     if (isNaN(num)) return val; // if it's text, return as-is
-    return parseFloat(num.toFixed(4)); // removes trailing zeros
+    return parseFloat(num.toFixed(3)); // removes trailing zeros
   };
 
   return (

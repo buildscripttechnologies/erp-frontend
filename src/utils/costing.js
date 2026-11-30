@@ -70,4 +70,4 @@ export const calculateCostingTotals = ({
   };
 };
 
-export const formatCost = (value) => toNumber(value).toFixed(2);
+export const formatCost = (value) => toNumber(value).toFixed(3);

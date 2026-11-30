@@ -464,35 +464,35 @@
 //                         {stock.stockUOM?.unitName || "-"}
 //                       </td>
 //                       <td className="px-2  border-r border-primary">
-//                         {stock.stockQty?.toFixed(2) || 0}
+//                         {stock.stockQty?.toFixed(3) || 0}
 //                       </td>
 //                       <td className="px-2  border-r border-primary">
-//                         {stock.availableQty?.toFixed(2) || 0}
+//                         {stock.availableQty?.toFixed(3) || 0}
 //                       </td>
 //                       <td className="px-2  border-r border-primary">
-//                         {stock.damagedQty.toFixed(2) || 0}
+//                         {stock.damagedQty.toFixed(3) || 0}
 //                       </td>
 
 //                       <td className="px-2  border-r border-primary ">
 //                         {stock.moq || 0}
 //                       </td>
 //                       {/* <td className="px-2  border-r border-primary  ">
-//                       {stock.baseRate?.toFixed(2) || 0}
+//                       {stock.baseRate?.toFixed(3) || 0}
 //                     </td> */}
 //                       <td className="px-2  border-r border-primary  ">
-//                         {stock.gst?.toFixed(2) || 0}
+//                         {stock.gst?.toFixed(3) || 0}
 //                       </td>
 //                       <td className="px-2   border-r border-primary ">
-//                         {stock.rate?.toFixed(2) || 0}
+//                         {stock.rate?.toFixed(3) || 0}
 //                       </td>
 //                       <td className="px-2   border-r border-primary ">
-//                         {stock.baseAmount?.toFixed(2) || 0}
+//                         {stock.baseAmount?.toFixed(3) || 0}
 //                       </td>
 //                       <td className="px-2   border-r border-primary ">
-//                         {stock.gstAmount?.toFixed(2) || 0}
+//                         {stock.gstAmount?.toFixed(3) || 0}
 //                       </td>
 //                       <td className="px-2  border-r border-primary">
-//                         {stock.totalAmount?.toFixed(2) || 0}
+//                         {stock.totalAmount?.toFixed(3) || 0}
 //                       </td>
 //                       <td className="px-2 ">
 //                         <TbTransfer
@@ -1081,54 +1081,54 @@ const StockRegister = () => {
                     {/* STOCK QTY */}
                     <td className="px-2 py-1.5 border-r border-primary text-left">
                       <span className="px-2 py-0.5 text-[11px] font-bold bg-gray-100 text-gray-800 rounded">
-                        {Number(stock.stockQty || 0).toFixed(2)}
+                        {Number(stock.stockQty || 0).toFixed(3)}
                       </span>
                     </td>
 
                     {/* AVAILABLE */}
                     <td className="px-2 py-1.5 border-r border-primary text-left">
                       <span className="px-2 py-0.5 text-[11px] font-bold bg-green-100 text-green-800 rounded">
-                        {Number(stock.availableQty || 0).toFixed(2)}
+                        {Number(stock.availableQty || 0).toFixed(3)}
                       </span>
                     </td>
 
                     {/* DAMAGED */}
                     <td className="px-2 py-1.5 border-r border-primary text-left">
                       <span className="px-2 py-0.5 text-[11px] font-semibold bg-red-100 text-red-700 rounded">
-                        {Number(stock.damagedQty || 0).toFixed(2)}
+                        {Number(stock.damagedQty || 0).toFixed(3)}
                       </span>
                     </td>
 
                     {/* MOQ */}
                     <td className="px-2 py-1.5 border-r border-primary text-left">
                       <span className="px-2 py-0.5 text-[11px] font-semibold bg-yellow-100 text-yellow-800 rounded">
-                        {Number(stock.moq || 0).toFixed(2)}
+                        {Number(stock.moq || 0).toFixed(3)}
                       </span>
                     </td>
 
                     {/* GST */}
                     <td className="px-2 py-1.5 border-r border-primary text-left">
                       <span className="px-2 py-0.5 text-[11px] font-semibold bg-grey-900 text-grey-800 rounded">
-                        {Number(stock.gst || 0).toFixed(2)}%
+                        {Number(stock.gst || 0).toFixed(3)}%
                       </span>
                     </td>
 
                     {/* RATE */}
                     <td className="px-2 py-1.5 border-r border-primary text-left">
                       <span className="px-2 py-0.5 text-[11px] font-semibold bg-blue-100 text-blue-800 rounded">
-                        ₹{Number(stock.rate || 0).toFixed(2)}
+                        ₹{Number(stock.rate || 0).toFixed(3)}
                       </span>
                     </td>
 
 
                     {/* NET */}
                     {/* <td className="px-2 border-r border-primary">
-                      {Number(stock.baseAmount || 0).toFixed(2)}
+                      {Number(stock.baseAmount || 0).toFixed(3)}
                     </td> */}
 
                     {/* GST AMT */}
                     {/* <td className="px-2 border-r border-primary">
-                      {Number(stock.gstAmount || 0).toFixed(2)}
+                      {Number(stock.gstAmount || 0).toFixed(3)}
                     </td> */}
 
                     {/* TOTAL (GRN VALUE) */}
@@ -1141,7 +1141,7 @@ const StockRegister = () => {
                     {/* ISSUED QTY */}
                     <td className="px-2 py-1.5 border-r border-primary text-left">
                       <span className="px-2 py-0.5 text-[11px] font-semibold bg-orange-100 text-orange-800 rounded">
-                        {Number(stock.issuedQty || 0).toFixed(2)}
+                        {Number(stock.issuedQty || 0).toFixed(3)}
                       </span>
                     </td>
 

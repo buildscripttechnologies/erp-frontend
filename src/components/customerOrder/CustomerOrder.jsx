@@ -281,7 +281,7 @@ const CustomerOrder = ({ isOpen }) => {
                           </td>
                           <td className="px-[8px] border-r border-primary  ">
                             {b.totalManualRateWithGst != null
-                              ? b.totalManualRateWithGst.toFixed(2)
+                              ? b.totalManualRateWithGst.toFixed(3)
                               : "-"}
                           </td>
                           <td className="px-[8px] border-r border-primary ">

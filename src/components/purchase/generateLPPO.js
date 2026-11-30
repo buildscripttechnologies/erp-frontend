@@ -225,9 +225,9 @@ export const generateLPPO = async (po, letterpadUrl, companyDetails) => {
     head: [["GST Slab", "IGST", "CGST", "SGST"]],
     body: Object.values(gstSummary).map((slab) => [
       `${slab.gstRate}%`,
-      slab.igst.toFixed(2),
-      slab.cgst.toFixed(2),
-      slab.sgst.toFixed(2),
+      slab.igst.toFixed(3),
+      slab.cgst.toFixed(3),
+      slab.sgst.toFixed(3),
     ]),
     styles: {
       fontSize: 8,
@@ -277,29 +277,29 @@ export const generateLPPO = async (po, letterpadUrl, companyDetails) => {
     theme: "grid",
     head: [["Description", "Amount"]],
     body: [
-      ["Taxable Amount", po.totalAmount.toFixed(2)],
+      ["Taxable Amount", po.totalAmount.toFixed(3)],
       [
         "IGST",
         Object.values(gstSummary)
           .reduce((s, r) => s + r.igst, 0)
-          .toFixed(2),
+          .toFixed(3),
       ],
       [
         "CGST",
         Object.values(gstSummary)
           .reduce((s, r) => s + r.cgst, 0)
-          .toFixed(2),
+          .toFixed(3),
       ],
       [
         "SGST",
         Object.values(gstSummary)
           .reduce((s, r) => s + r.sgst, 0)
-          .toFixed(2),
+          .toFixed(3),
       ],
       [
         { content: "Grand Total", styles: { fontStyle: "bold" } },
         {
-          content: po.totalAmountWithGst.toFixed(2),
+          content: po.totalAmountWithGst.toFixed(3),
           styles: { fontStyle: "bold" },
         },
       ],

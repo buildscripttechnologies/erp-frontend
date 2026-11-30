@@ -96,7 +96,7 @@ const POADetails = ({ PO }) => {
                   {poItem.item?.gst || "-"}
                 </td>
                 <td className="px-2 py-1 border-r border-primary">
-                  {poItem.item?.stockQty?.toFixed(2) || "-"}
+                  {poItem.item?.stockQty?.toFixed(3) || "-"}
                 </td>
                 <td className="px-2 py-1 border-r border-primary">
                   {poItem.item?.stockUOM?.unitName || "-"}

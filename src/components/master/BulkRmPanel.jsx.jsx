@@ -679,7 +679,7 @@ const BulkRmPanel = ({ onClose }) => {
                     Total Rate
                   </label>
                   <div className="w-full px-4 py-2 text-red-600 border border-red-600 rounded bg-gray-50">
-                    ₹ {parseFloat(rm.totalRate || 0).toFixed(2)}
+                    ₹ {parseFloat(rm.totalRate || 0).toFixed(3)}
                   </div>
                 </div>
               </div>

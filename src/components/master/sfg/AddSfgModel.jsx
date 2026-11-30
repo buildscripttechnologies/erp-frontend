@@ -146,12 +146,12 @@ const AddSfgModal = ({ onClose, onAdded }) => {
     const unitB2BRate = totalR + (totalR * (p + B2B)) / 100;
     const unitD2CRate = totalR + (totalR * (p + D2C)) / 100;
 
-    updated[index].unitRate = Number(unitRate).toFixed(2);
-    updated[index].unitB2BRate = Number(unitB2BRate).toFixed(2);
-    updated[index].unitD2CRate = Number(unitD2CRate).toFixed(2);
-    // updated[index].totalRate = Number(unitRate * qty).toFixed(2);
-    // updated[index].totalB2BRate = Number(unitB2BRate * qty).toFixed(2);
-    // updated[index].totalD2CRate = Number(unitD2CRate * qty).toFixed(2);
+    updated[index].unitRate = Number(unitRate).toFixed(3);
+    updated[index].unitB2BRate = Number(unitB2BRate).toFixed(3);
+    updated[index].unitD2CRate = Number(unitD2CRate).toFixed(3);
+    // updated[index].totalRate = Number(unitRate * qty).toFixed(3);
+    // updated[index].totalB2BRate = Number(unitB2BRate * qty).toFixed(3);
+    // updated[index].totalD2CRate = Number(unitD2CRate * qty).toFixed(3);
 
     return updated;
   };

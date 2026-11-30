@@ -137,11 +137,11 @@ const UpdatePO = ({ onClose, onUpdated, po }) => {
       return toast.error(`Minimum Order Qty is ${moq}`);
     }
 
-    const rate = Number(itemDetails?.rate || 0).toFixed(2);
-    const gst = Number(itemDetails?.gst || 0).toFixed(2);
+    const rate = Number(itemDetails?.rate || 0).toFixed(3);
+    const gst = Number(itemDetails?.gst || 0).toFixed(3);
     const amount = Number(orderQty) * rate;
-    const gstAmount = Number((amount * gst) / 100).toFixed(2);
-    const amountWithGst = Number(Number(amount) + Number(gstAmount)).toFixed(2);
+    const gstAmount = Number((amount * gst) / 100).toFixed(3);
+    const amountWithGst = Number(Number(amount) + Number(gstAmount)).toFixed(3);
 
     const newItem = {
       item: selectedItem,
@@ -251,9 +251,9 @@ const UpdatePO = ({ onClose, onUpdated, po }) => {
             orderQty: p.orderQty,
             rate: p.rate,
             gst: p.gst,
-            amount: Number(p.amount).toFixed(2),
-            gstAmount: (Number(p.amountWithGst) - Number(p.amount)).toFixed(2),
-            amountWithGst: Number(p.amountWithGst).toFixed(2),
+            amount: Number(p.amount).toFixed(3),
+            gstAmount: (Number(p.amountWithGst) - Number(p.amount)).toFixed(3),
+            amountWithGst: Number(p.amountWithGst).toFixed(3),
             itemStatus: finalStatus,
             rejectionReason: p.rejectionReason,
           };
@@ -265,9 +265,9 @@ const UpdatePO = ({ onClose, onUpdated, po }) => {
         date,
         status: calculateStatus(items),
         emailSent: false,
-        totalAmount: totalAmount.toFixed(2),
-        totalGstAmount: totalGstAmount.toFixed(2),
-        totalAmountWithGst: totalAmountWithGst.toFixed(2),
+        totalAmount: totalAmount.toFixed(3),
+        totalGstAmount: totalGstAmount.toFixed(3),
+        totalAmountWithGst: totalAmountWithGst.toFixed(3),
       };
 
       const res = await axios.patch(`/pos/update/${po._id}`, payload);
@@ -509,9 +509,9 @@ const UpdatePO = ({ onClose, onUpdated, po }) => {
             {/* Total Summary */}
             {poItems.length > 0 && (
               <div className="px-4 py-2 bg-primary text-[#292926] font-semibold rounded shadow-sm text-center space-y-1">
-                {/* <div>Total Amount (₹): {totalAmount.toFixed(2)}</div> */}
+                {/* <div>Total Amount (₹): {totalAmount.toFixed(3)}</div> */}
                 <div>
-                  Total Amount with GST (₹): {totalAmountWithGst.toFixed(2)}
+                  Total Amount with GST (₹): {totalAmountWithGst.toFixed(3)}
                 </div>
               </div>
             )}
@@ -612,14 +612,14 @@ const UpdatePO = ({ onClose, onUpdated, po }) => {
                           <span className="font-semibold text-primary">
                             GST (%) :{" "}
                           </span>
-                          <span className="">{Number(p.gst).toFixed(2)}</span>
+                          <span className="">{Number(p.gst).toFixed(3)}</span>
                         </p>
                         <p>
                           <span className="font-semibold text-primary">
                             Amount (₹):{" "}
                           </span>
                           <span className="">
-                            {Number(p.amount).toFixed(2)}
+                            {Number(p.amount).toFixed(3)}
                           </span>
                         </p>
                         <p>
@@ -627,7 +627,7 @@ const UpdatePO = ({ onClose, onUpdated, po }) => {
                             Amount with GST (₹):{" "}
                           </span>
                           <span className="font-semibold">
-                            {Number(p.amountWithGst).toFixed(2)}
+                            {Number(p.amountWithGst).toFixed(3)}
                           </span>
                         </p>
                         {p.itemStatus === "rejected" && (

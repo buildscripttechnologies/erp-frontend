@@ -224,7 +224,7 @@ export const generateCOPdf = async (co = {}, letterpadUrl, companyDetails) => {
 
   // Left: QR code
   const upiId = bankDetails.upiId || "";
-  const amount = grandTotal.toFixed(2);
+  const amount = grandTotal.toFixed(3);
 
   // Generate UPI QR content
   const upiQRText = `upi://pay?pa=${upiId}&pn=${companyDetails.companyName}&mc=&tid=&tr=&tn=Payment&am=${amount}&cu=INR`;
@@ -256,13 +256,13 @@ export const generateCOPdf = async (co = {}, letterpadUrl, companyDetails) => {
     tableWidth: halfWidth - 5,
     head: [["Description", "Amount"]],
     body: [
-      ["Taxable Amount", (co?.totalD2CRate || 0).toFixed(2)],
+      ["Taxable Amount", (co?.totalD2CRate || 0).toFixed(3)],
       ["IGST", summary?.igst?.toFixed?.(2) || "0.00"],
       ["CGST", summary?.cgst?.toFixed?.(2) || "0.00"],
       ["SGST", summary?.sgst?.toFixed?.(2) || "0.00"],
       [
         { content: "Grand Total", styles: { fontStyle: "bold" } },
-        { content: grandTotal.toFixed(2), styles: { fontStyle: "bold" } },
+        { content: grandTotal.toFixed(3), styles: { fontStyle: "bold" } },
       ],
     ],
     theme: "grid",

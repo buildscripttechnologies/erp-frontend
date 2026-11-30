@@ -798,7 +798,7 @@ const RmMaster = ({ isOpen }) => {
                         {rm.panno || "0"}
                       </td>
                       <td className="px-2 border-r border-r-primary">
-                        ₹{(Number(rm.sqInchRate) || 0).toFixed(4)}
+                        ₹{(Number(rm.sqInchRate) || 0).toFixed(3)}
                       </td>
                       {/* <td className="px-2 border-r border-r-primary">
                         ₹{rm.baseRate || "0"}
@@ -814,13 +814,13 @@ const RmMaster = ({ isOpen }) => {
                       </td>
 
                       {/* <td className="px-2 border-r border-r-primary">
-                        {rm.stockQty?.toFixed(2)}
+                        {rm.stockQty?.toFixed(3)}
                       </td> */}
 
                       <td className="px-2 border-r border-r-primary">
                         {isAdmin ? (
                           <>
-                            <div className="">{rm.stockQty?.toFixed(2)}</div>
+                            <div className="">{rm.stockQty?.toFixed(3)}</div>
                           </>
                         ) : (
                           ""
@@ -834,14 +834,14 @@ const RmMaster = ({ isOpen }) => {
                         ).map((w) => (
                           <div key={w._id} className="text-[11px] ">
                             {isAdmin
-                              ? `${w.warehouse}: ${w.qty?.toFixed(2)} `
-                              : `${w.qty?.toFixed(2)}`}
+                              ? `${w.warehouse}: ${w.qty?.toFixed(3)} `
+                              : `${w.qty?.toFixed(3)}`}
                           </div>
                         ))} */}
 
                                                 {/* Filtered warehouse stock */}
                       <div className="text-[11px]">
-  {(rm.stockQty || 0).toFixed(2)}
+  {(rm.stockQty || 0).toFixed(3)}
 </div>
 
                         {/* If no stock for this user's warehouse */}
@@ -854,7 +854,7 @@ const RmMaster = ({ isOpen }) => {
                         {rm.stockUOM || "-"}
                       </td>
                       <td className="px-2 border-r border-r-primary ">
-                        ₹{rm.totalRate?.toFixed(2) || "0"}
+                        ₹{rm.totalRate?.toFixed(3) || "0"}
                       </td>
 
                       <td className="text-center items-center justify-center border-r border-r-primary">

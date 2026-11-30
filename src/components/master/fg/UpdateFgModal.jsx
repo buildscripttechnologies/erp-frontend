@@ -196,9 +196,9 @@ const UpdateFgModal = ({ fg, onClose, onUpdated }) => {
       unitRate: formatCost(totals.unitRate),
       unitB2BRate: formatCost(totals.unitB2BRate),
       unitD2CRate: formatCost(totals.unitD2CRate),
-      // totalRate: Number(unitRate * qty).toFixed(2),
-      // totalB2BRate: Number(unitB2BRate * qty).toFixed(2),
-      // totalD2CRate: Number(unitD2CRate * qty).toFixed(2),
+      // totalRate: Number(unitRate * qty).toFixed(3),
+      // totalB2BRate: Number(unitB2BRate * qty).toFixed(3),
+      // totalD2CRate: Number(unitD2CRate * qty).toFixed(3),
     };
   };
 

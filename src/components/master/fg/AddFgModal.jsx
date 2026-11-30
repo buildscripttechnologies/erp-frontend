@@ -123,9 +123,9 @@ const AddFgModal = ({ onClose, onAdded }) => {
     updated[index].unitRate = formatCost(totals.unitRate);
     updated[index].unitB2BRate = formatCost(totals.unitB2BRate);
     updated[index].unitD2CRate = formatCost(totals.unitD2CRate);
-    // updated[index].totalRate = Number(unitRate * qty).toFixed(2);
-    // updated[index].totalB2BRate = Number(unitB2BRate * qty).toFixed(2);
-    // updated[index].totalD2CRate = Number(unitD2CRate * qty).toFixed(2);
+    // updated[index].totalRate = Number(unitRate * qty).toFixed(3);
+    // updated[index].totalB2BRate = Number(unitB2BRate * qty).toFixed(3);
+    // updated[index].totalD2CRate = Number(unitD2CRate * qty).toFixed(3);
 
     return updated;
   };

@@ -47,7 +47,7 @@ const SRDetails = ({ MR }) => {
                 </td>
                 <td className="px-2 py-1 border-r border-primary">
                   {isNumber(item.qty)
-                    ? item.qty.toFixed(2)
+                    ? item.qty.toFixed(3)
                     : item.qty == "N/A"
                     ? "-"
                     : item.qty || "-"}
@@ -56,7 +56,7 @@ const SRDetails = ({ MR }) => {
                   {item.receiveQty || "-"}
                 </td>
                 <td className="px-2 py-1 border-r border-primary">
-                  {item.stockQty?.toFixed(2) || "-"}
+                  {item.stockQty?.toFixed(3) || "-"}
                 </td>
 
                 <td className="px-2 py-1 border-r border-primary">

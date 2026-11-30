@@ -194,7 +194,7 @@ const Add = ({ onClose, onAdded }) => {
   const parseValue = (val) => {
     if (!val || val === "N/A") return 0;
     const num = parseFloat(val.replace(/[^0-9.]/g, ""));
-    return isNaN(num) ? 0 : parseFloat(num.toFixed(2));
+    return isNaN(num) ? 0 : parseFloat(num.toFixed(3));
   };
 
   return (
@@ -307,7 +307,7 @@ const Add = ({ onClose, onAdded }) => {
                                 ...row,
                                 isChecked: true,
                                 stockQty: parseFloat(
-                                  (row.stockQty - deduction).toFixed(2)
+                                  (row.stockQty - deduction).toFixed(3)
                                 ),
                               };
                             });
@@ -332,7 +332,7 @@ const Add = ({ onClose, onAdded }) => {
                                 ...row,
                                 isChecked: false,
                                 stockQty: parseFloat(
-                                  (row.stockQty + deduction).toFixed(2)
+                                  (row.stockQty + deduction).toFixed(3)
                                 ),
                               };
                             });
@@ -398,7 +398,7 @@ const Add = ({ onClose, onAdded }) => {
                                 }
                                 currentRow.isChecked = true;
                                 currentRow.stockQty = parseFloat(
-                                  (currentRow.stockQty - deduction).toFixed(2)
+                                  (currentRow.stockQty - deduction).toFixed(3)
                                 );
                                 setCheckedSkus((prev) => [
                                   ...prev,
@@ -407,7 +407,7 @@ const Add = ({ onClose, onAdded }) => {
                               } else {
                                 currentRow.isChecked = false;
                                 currentRow.stockQty = parseFloat(
-                                  (currentRow.stockQty + deduction).toFixed(2)
+                                  (currentRow.stockQty + deduction).toFixed(3)
                                 );
                                 setCheckedSkus((prev) =>
                                   prev.filter(
@@ -550,7 +550,7 @@ const Add = ({ onClose, onAdded }) => {
                                     isLowStock ? "bg-red-200" : "bg-green-100"
                                   }`}
                                 >
-                                  {item.stockQty.toFixed(2)}
+                                  {item.stockQty.toFixed(3)}
                                 </span>
                                 {/* {isLowStock ? (
                                   <button

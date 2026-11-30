@@ -84,7 +84,7 @@ const Receive = ({ onClose, onAdded }) => {
   const parseValue = (val) => {
     if (!val || val === "N/A") return 0;
     const num = parseFloat(val.replace(/[^0-9.]/g, ""));
-    return isNaN(num) ? 0 : parseFloat(num.toFixed(2));
+    return isNaN(num) ? 0 : parseFloat(num.toFixed(3));
   };
 
   return (
@@ -337,7 +337,7 @@ const Receive = ({ onClose, onAdded }) => {
                                 : "bg-green-100 ";
                             })()}`}
                           >
-                            {Number(item.stockQty).toFixed(2)}
+                            {Number(item.stockQty).toFixed(3)}
                           </span>
                         </td>
                       </tr>

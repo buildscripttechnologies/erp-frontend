@@ -174,7 +174,7 @@ export async function makeLabelPdf(stock) {
   const fileName = `${stock.itemName || "labels"}-QR.pdf`;
 
   const blob = doc.output("blob");
-  console.log(`✅ Final PDF size: ${(blob.size / 1024 / 1024).toFixed(2)} MB`);
+  console.log(`✅ Final PDF size: ${(blob.size / 1024 / 1024).toFixed(3)} MB`);
 
   const blobUrl = URL.createObjectURL(blob);
   // ... (rest of print logic)

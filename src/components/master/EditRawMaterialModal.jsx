@@ -78,7 +78,7 @@ const EditRawMaterialModal = ({
         field === "stockQty" ? value : updatedForm.stockQty
       );
       const rate = Number(field === "rate" ? value : updatedForm.rate);
-      updatedForm.totalRate = (stockQty * rate).toFixed(2);
+      updatedForm.totalRate = (stockQty * rate).toFixed(3);
     }
 
     const rate = parseFloat(updatedForm.rate) || 0;

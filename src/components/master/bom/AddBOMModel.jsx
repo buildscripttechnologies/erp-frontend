@@ -207,7 +207,7 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
       totalRate: formatCost(totals.totalRate),
       totalB2BRate: formatCost(totals.totalB2BRate),
       totalD2CRate: formatCost(totals.totalD2CRate),
-      totalManualRate: totalManualRate.toFixed(2),
+      totalManualRate: totalManualRate.toFixed(3),
     }));
   };
 

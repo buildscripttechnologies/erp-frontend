@@ -119,7 +119,7 @@ const renderNestedMaterials = (
             {mat.grams ? `${mat.grams / 1000} kg` : "N/A"}
           </td>
           <td className={`px-2 rounded-br-sm `}>
-            {Number(mat.rate).toFixed(2) || "-"}
+            {Number(mat.rate).toFixed(3) || "-"}
           </td>
         </tr>
 
@@ -851,7 +851,7 @@ const FgMaster = ({ isOpen }) => {
                           {fg.height + " x " + fg.width + " x " + fg.depth}
                         </td>
                         <td className="px-[8px] border-r border-primary">
-                          {Number(fg.unitRate).toFixed(2)}
+                          {Number(fg.unitRate).toFixed(3)}
                         </td>
                         <td className="px-[8px] border-r border-primary">
                           <Toggle

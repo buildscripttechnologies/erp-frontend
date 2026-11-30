@@ -142,11 +142,11 @@ const PreviewPO = ({ po, onUpdated, onClose, onApproved, onRejected }) => {
       return toast.error(`Minimum Order Qty is ${moq}`);
     }
 
-    const rate = Number(itemDetails?.rate || 0).toFixed(2);
-    const gst = Number(itemDetails?.gst || 0).toFixed(2);
+    const rate = Number(itemDetails?.rate || 0).toFixed(3);
+    const gst = Number(itemDetails?.gst || 0).toFixed(3);
     const amount = Number(orderQty) * rate;
-    const gstAmount = Number((amount * gst) / 100).toFixed(2);
-    const amountWithGst = Number(Number(amount) + Number(gstAmount)).toFixed(2);
+    const gstAmount = Number((amount * gst) / 100).toFixed(3);
+    const amountWithGst = Number(Number(amount) + Number(gstAmount)).toFixed(3);
 
     const newItem = {
       item: selectedItem,
@@ -275,9 +275,9 @@ const PreviewPO = ({ po, onUpdated, onClose, onApproved, onRejected }) => {
         orderQty: p.orderQty,
         rate: p.rate,
         gst: p.gst,
-        amount: Number(p.amount).toFixed(2),
-        gstAmount: (Number(p.amountWithGst) - Number(p.amount)).toFixed(2),
-        amountWithGst: Number(p.amountWithGst).toFixed(2),
+        amount: Number(p.amount).toFixed(3),
+        gstAmount: (Number(p.amountWithGst) - Number(p.amount)).toFixed(3),
+        amountWithGst: Number(p.amountWithGst).toFixed(3),
         itemStatus: p.itemStatus,
         rejectionReason: p.rejectionReason,
       })),
@@ -581,10 +581,10 @@ const PreviewPO = ({ po, onUpdated, onClose, onApproved, onRejected }) => {
             {/* Total Summary */}
             {poItems.length > 0 && (
               <div className="px-4 py-2 bg-primary text-[#292926] font-semibold rounded shadow-sm text-center space-y-1">
-                {/* <div>Total Amount (₹): {totalAmount.toFixed(2)}</div> */}
+                {/* <div>Total Amount (₹): {totalAmount.toFixed(3)}</div> */}
                 <div>
                   Total Amount with GST (₹):{" "}
-                  {Number(totalAmountWithGst).toFixed(2)}
+                  {Number(totalAmountWithGst).toFixed(3)}
                 </div>
               </div>
             )}
@@ -699,14 +699,14 @@ const PreviewPO = ({ po, onUpdated, onClose, onApproved, onRejected }) => {
                           <span className="font-semibold text-primary">
                             GST (%) :{" "}
                           </span>
-                          <span className="">{Number(p.gst).toFixed(2)}</span>
+                          <span className="">{Number(p.gst).toFixed(3)}</span>
                         </p>
                         <p>
                           <span className="font-semibold text-primary">
                             Amount (₹):{" "}
                           </span>
                           <span className="">
-                            {Number(p.amount).toFixed(2)}
+                            {Number(p.amount).toFixed(3)}
                           </span>
                         </p>
                         <p>
@@ -714,7 +714,7 @@ const PreviewPO = ({ po, onUpdated, onClose, onApproved, onRejected }) => {
                             Amount with GST (₹):{" "}
                           </span>
                           <span className="font-semibold">
-                            {Number(p.amountWithGst).toFixed(2)}
+                            {Number(p.amountWithGst).toFixed(3)}
                           </span>
                         </p>
                       </div>

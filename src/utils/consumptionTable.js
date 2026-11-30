@@ -80,16 +80,16 @@ export const generateConsumptionTable = (productDetails = [], categoryData) => {
     let qtyDisplay = "N/A";
 
     if (plastic.includes(item.category))
-      weightDisplay = `${item.weight.toFixed(4)} kg`;
+      weightDisplay = `${item.weight.toFixed(3)} kg`;
 
     if ([...fabric, ...zipper].includes(item.category)) {
-      qtyDisplay = `${Number(item.qty).toFixed(4)} m`;
+      qtyDisplay = `${Number(item.qty).toFixed(3)} m`;
     } else if (plastic.includes(item.category)) {
       qtyDisplay = "N/A";
     } else if (slider.includes(item.category)) {
       qtyDisplay = item.qty;
     } else {
-      qtyDisplay = item.qty.toFixed(4);
+      qtyDisplay = item.qty.toFixed(3);
     }
 
     return {

@@ -103,11 +103,11 @@ const UpdateMI = ({ MIData, onClose, onUpdated }) => {
           // Assume extra is whatever was added before
           const baseQty =
             c.qty != "N/A" && c.extra
-              ? (parseValue(c.qty) - Number(c.extra || 0)).toFixed(2)
+              ? (parseValue(c.qty) - Number(c.extra || 0)).toFixed(3)
               : c.qty;
           const baseWeight =
             c.weight != "N/A" && c.extra
-              ? (parseValue(c.weight) - Number(c.extra || 0)).toFixed(2)
+              ? (parseValue(c.weight) - Number(c.extra || 0)).toFixed(3)
               : c.weight;
 
           return {
@@ -289,7 +289,7 @@ const UpdateMI = ({ MIData, onClose, onUpdated }) => {
     if (typeof val === "number") return val; // ✅ already numeric
     if (typeof val === "string") {
       const num = parseFloat(val.replace(/[^0-9.]/g, ""));
-      return isNaN(num) ? 0 : parseFloat(num.toFixed(2));
+      return isNaN(num) ? 0 : parseFloat(num.toFixed(3));
     }
     return 0;
   };
@@ -607,7 +607,7 @@ const UpdateMI = ({ MIData, onClose, onUpdated }) => {
                                 : "bg-green-100 ";
                             })()}`}
                           >
-                            {getDisplayStockQty(item).toFixed(2)}
+                            {getDisplayStockQty(item).toFixed(3)}
                           </span>
                         </td>
                         <td className="px-2 py-1 border-r border-primary">
@@ -745,9 +745,9 @@ const UpdateMI = ({ MIData, onClose, onUpdated }) => {
                         </td>
                         <td className="px-2 py-1 border-r border-primary">
                           {item.grams
-                            ? `${parseFloat((item.grams / 1000).toFixed(4))} kg`
+                            ? `${parseFloat((item.grams / 1000).toFixed(3))} kg`
                             : item.qty
-                            ? parseFloat(Number(item.qty).toFixed(4))
+                            ? parseFloat(Number(item.qty).toFixed(3))
                             : "-"}
                         </td>
 

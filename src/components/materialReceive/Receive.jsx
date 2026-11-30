@@ -108,7 +108,7 @@ const Receive = ({ onClose, onAdded }) => {
     if (!val || val === "N/A") return 0;
     if (typeof val === "number") return val;
     const num = parseFloat(val.replace(/[^0-9.]/g, ""));
-    return isNaN(num) ? 0 : parseFloat(num.toFixed(2));
+    return isNaN(num) ? 0 : parseFloat(num.toFixed(3));
   };
 
   const getIssueQty = (row) => {
@@ -121,7 +121,7 @@ const Receive = ({ onClose, onAdded }) => {
     if (val === "N/A" || val === null || val === undefined) return "-";
     const num = Number(val);
     if (isNaN(num)) return val; // if it's text, return as-is
-    return parseFloat(num.toFixed(4)); // removes trailing zeros
+    return parseFloat(num.toFixed(3)); // removes trailing zeros
   };
 
   return (
@@ -335,7 +335,7 @@ const Receive = ({ onClose, onAdded }) => {
                           >
                             {Number(
                               item.currentStockQty ?? item.stockQty ?? 0
-                            ).toFixed(2)}
+                            ).toFixed(3)}
                           </span>
                         </td>
                       </tr>

@@ -107,7 +107,7 @@ const UpdateMI = ({ MIData, onClose, onUpdated }) => {
   const parseValue = (val) => {
     if (!val || val === "N/A") return 0;
     const num = parseFloat(val.replace(/[^0-9.]/g, ""));
-    return isNaN(num) ? 0 : parseFloat(num.toFixed(2));
+    return isNaN(num) ? 0 : parseFloat(num.toFixed(3));
   };
 
   return (
@@ -229,7 +229,7 @@ const UpdateMI = ({ MIData, onClose, onUpdated }) => {
                                 }
                                 currentRow.isChecked = true;
                                 currentRow.stockQty = parseFloat(
-                                  (currentRow.stockQty - deduction).toFixed(2)
+                                  (currentRow.stockQty - deduction).toFixed(3)
                                 );
                                 setCheckedSkus((prev) => [
                                   ...prev,
@@ -238,7 +238,7 @@ const UpdateMI = ({ MIData, onClose, onUpdated }) => {
                               } else {
                                 currentRow.isChecked = false;
                                 currentRow.stockQty = parseFloat(
-                                  (currentRow.stockQty + deduction).toFixed(2)
+                                  (currentRow.stockQty + deduction).toFixed(3)
                                 );
                                 setCheckedSkus((prev) =>
                                   prev.filter(
@@ -267,12 +267,12 @@ const UpdateMI = ({ MIData, onClose, onUpdated }) => {
                         </td>
                         <td className="px-2 py-1 border-r border-primary">
                           {item.weight != "N/A"
-                            ? Number(item.weight).toFixed(2)
+                            ? Number(item.weight).toFixed(3)
                             : "N/A"}
                         </td>
                         <td className="px-2 py-1 border-r border-primary">
                           {item.qty != "N/A"
-                            ? Number(item.qty).toFixed(2)
+                            ? Number(item.qty).toFixed(3)
                             : "N/A"}
                         </td>
                         <td className="px-2 py-1 border-r border-primary">
@@ -297,7 +297,7 @@ const UpdateMI = ({ MIData, onClose, onUpdated }) => {
                                 : "bg-green-100 ";
                             })()}`}
                           >
-                            {item.stockQty.toFixed(2)}
+                            {item.stockQty.toFixed(3)}
                           </span>
                         </td>
                       </tr>

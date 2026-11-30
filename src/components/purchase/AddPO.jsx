@@ -126,11 +126,11 @@ const AddPO = ({ onClose, onAdded, prefillItem }) => {
       return toast.error(`Minimum Order Qty is ${moq}`);
     }
 
-    const rate = Number(itemDetails?.rate || 0).toFixed(2);
-    const gst = Number(itemDetails?.gst || 0).toFixed(2);
+    const rate = Number(itemDetails?.rate || 0).toFixed(3);
+    const gst = Number(itemDetails?.gst || 0).toFixed(3);
     const amount = Number(orderQty) * rate;
-    const gstAmount = Number((amount * gst) / 100).toFixed(2);
-    const amountWithGst = Number(Number(amount) + Number(gstAmount)).toFixed(2);
+    const gstAmount = Number((amount * gst) / 100).toFixed(3);
+    const amountWithGst = Number(Number(amount) + Number(gstAmount)).toFixed(3);
     const description = itemDetails?.description || "";
     const newItem = {
       item: selectedItem,
@@ -193,9 +193,9 @@ const AddPO = ({ onClose, onAdded, prefillItem }) => {
           orderQty: p.orderQty,
           rate: p.rate,
           gst: p.gst,
-          amount: Number(p.amount).toFixed(2),
-          gstAmount: (Number(p.amountWithGst) - Number(p.amount)).toFixed(2),
-          amountWithGst: Number(p.amountWithGst).toFixed(2),
+          amount: Number(p.amount).toFixed(3),
+          gstAmount: (Number(p.amountWithGst) - Number(p.amount)).toFixed(3),
+          amountWithGst: Number(p.amountWithGst).toFixed(3),
           description: p.itemDetails.description || "",
         })),
         expiryDate,
@@ -203,9 +203,9 @@ const AddPO = ({ onClose, onAdded, prefillItem }) => {
         address,
         vendor: selectedVendor.value,
         date,
-        totalAmount: totalAmount.toFixed(2),
-        totalGstAmount: totalGstAmount.toFixed(2),
-        totalAmountWithGst: totalAmountWithGst.toFixed(2),
+        totalAmount: totalAmount.toFixed(3),
+        totalGstAmount: totalGstAmount.toFixed(3),
+        totalAmountWithGst: totalAmountWithGst.toFixed(3),
       };
 
       const res = await axios.post("/pos/add-po", payload);
@@ -332,7 +332,7 @@ const AddPO = ({ onClose, onAdded, prefillItem }) => {
                 </div>
                 <div className="flex sm:justify-end">
                   <strong className="mr-1">Stock Qty:</strong>
-                  {itemDetails.stockQty?.toFixed(2) || "—"}
+                  {itemDetails.stockQty?.toFixed(3) || "—"}
                 </div>
                 <div>
                   <strong className="mr-1">Category:</strong>{" "}
@@ -484,9 +484,9 @@ const AddPO = ({ onClose, onAdded, prefillItem }) => {
             {/* Total Summary */}
             {poItems.length > 0 && (
               <div className="px-4 py-2 bg-primary text-secondary font-semibold rounded shadow-sm text-center space-y-1">
-                {/* <div>Total Amount (₹): {totalAmount.toFixed(2)}</div> */}
+                {/* <div>Total Amount (₹): {totalAmount.toFixed(3)}</div> */}
                 <div>
-                  Total Amount with GST (₹): {totalAmountWithGst.toFixed(2)}
+                  Total Amount with GST (₹): {totalAmountWithGst.toFixed(3)}
                 </div>
               </div>
             )}
@@ -560,14 +560,14 @@ const AddPO = ({ onClose, onAdded, prefillItem }) => {
                           <span className="font-semibold text-primary">
                             GST (%) :{" "}
                           </span>
-                          <span className="">{Number(p.gst).toFixed(2)}</span>
+                          <span className="">{Number(p.gst).toFixed(3)}</span>
                         </p>
                         <p>
                           <span className="font-semibold text-primary">
                             Amount (₹):{" "}
                           </span>
                           <span className="">
-                            {Number(p.amount).toFixed(2)}
+                            {Number(p.amount).toFixed(3)}
                           </span>
                         </p>
                         <p>
@@ -575,7 +575,7 @@ const AddPO = ({ onClose, onAdded, prefillItem }) => {
                             Amount with GST (₹):{" "}
                           </span>
                           <span className="font-semibold">
-                            {Number(p.amountWithGst).toFixed(2)}
+                            {Number(p.amountWithGst).toFixed(3)}
                           </span>
                         </p>
                       </div>

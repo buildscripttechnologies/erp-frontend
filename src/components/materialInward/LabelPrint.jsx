@@ -154,7 +154,7 @@
 //   const a = document.createElement("a");
 //   a.href = blobUrl;
 //   a.download = fileName;
-//   console.log(`✅ Final PDF size: ${(blob.size / 1024 / 1024).toFixed(2)} MB`);
+//   console.log(`✅ Final PDF size: ${(blob.size / 1024 / 1024).toFixed(3)} MB`);
 
 //   const win = window.open(blobUrl);
 //   if (win) {

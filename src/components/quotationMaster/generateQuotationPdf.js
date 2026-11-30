@@ -164,7 +164,7 @@ export const generateQuotationPdf = async (
       q.orderQty || 0,
       q.gst || "-",
       q.unitB2BRate?.toFixed?.(2) || "0.00",
-      taxable.toFixed(2),
+      taxable.toFixed(3),
     ]);
   });
 
@@ -224,15 +224,15 @@ export const generateQuotationPdf = async (
     body: [
       ...Object.values(gstSummary).map((slab) => [
         `${slab.gstRate}%`,
-        slab.igst.toFixed(2),
-        slab.cgst.toFixed(2),
-        slab.sgst.toFixed(2),
+        slab.igst.toFixed(3),
+        slab.cgst.toFixed(3),
+        slab.sgst.toFixed(3),
       ]),
       [
         { content: "Total", styles: { fontStyle: "bold" } },
-        { content: totalIGST.toFixed(2), styles: { fontStyle: "bold" } },
-        { content: totalCGST.toFixed(2), styles: { fontStyle: "bold" } },
-        { content: totalSGST.toFixed(2), styles: { fontStyle: "bold" } },
+        { content: totalIGST.toFixed(3), styles: { fontStyle: "bold" } },
+        { content: totalCGST.toFixed(3), styles: { fontStyle: "bold" } },
+        { content: totalSGST.toFixed(3), styles: { fontStyle: "bold" } },
       ],
     ],
     theme: "grid",
@@ -253,10 +253,10 @@ export const generateQuotationPdf = async (
     tableWidth: halfWidth - 5,
     head: [["Description", "Amount"]],
     body: [
-      ["Taxable Amount", totalTaxable.toFixed(2)],
-      ["IGST", totalIGST.toFixed(2)],
-      ["CGST", totalCGST.toFixed(2)],
-      ["SGST", totalSGST.toFixed(2)],
+      ["Taxable Amount", totalTaxable.toFixed(3)],
+      ["IGST", totalIGST.toFixed(3)],
+      ["CGST", totalCGST.toFixed(3)],
+      ["SGST", totalSGST.toFixed(3)],
       [
         { content: "Grand Total", styles: { fontStyle: "bold" } },
         {
@@ -307,7 +307,7 @@ export const generateQuotationPdf = async (
 
   // Left: QR code
   const upiId = bankDetails.upiId || "";
-  const amount = totalGrand.toFixed(2);
+  const amount = totalGrand.toFixed(3);
 
   // Generate UPI QR content
   const upiQRText = `upi://pay?pa=${upiId}&pn=${companyDetails.companyName}&mc=&tid=&tr=&tn=Payment&am=${amount}&cu=INR`;
@@ -339,13 +339,13 @@ export const generateQuotationPdf = async (
     tableWidth: halfWidth - 5,
     head: [["Description", "Amount"]],
     body: [
-      ["Taxable Amount", totalTaxable.toFixed(2)],
-      ["IGST", totalIGST.toFixed(2)],
-      ["CGST", totalCGST.toFixed(2)],
-      ["SGST", totalSGST.toFixed(2)],
+      ["Taxable Amount", totalTaxable.toFixed(3)],
+      ["IGST", totalIGST.toFixed(3)],
+      ["CGST", totalCGST.toFixed(3)],
+      ["SGST", totalSGST.toFixed(3)],
       [
         { content: "Grand Total", styles: { fontStyle: "bold" } },
-        { content: totalGrand.toFixed(2), styles: { fontStyle: "bold" } },
+        { content: totalGrand.toFixed(3), styles: { fontStyle: "bold" } },
       ],
     ],
     theme: "grid",

@@ -204,12 +204,12 @@
 //   let cursorY = finalY + 7;
 //   const rightX = pageWidth - margin - 60;
 
-//   doc.text(`Gross Total: ${totalAmount.toFixed(2)}`, rightX, cursorY);
+//   doc.text(`Gross Total: ${totalAmount.toFixed(3)}`, rightX, cursorY);
 //   cursorY += 5;
-//   doc.text(`Total Tax: ${totalTax.toFixed(2)}`, rightX, cursorY);
+//   doc.text(`Total Tax: ${totalTax.toFixed(3)}`, rightX, cursorY);
 //   cursorY += 5;
 //   doc.text(
-//     `Total Amount (After Tax): ${totalAfterTax.toFixed(2)}`,
+//     `Total Amount (After Tax): ${totalAfterTax.toFixed(3)}`,
 //     rightX,
 //     cursorY
 //   );

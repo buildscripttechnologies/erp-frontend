@@ -245,10 +245,10 @@ export const generateSample = async (SampleData, letterpadUrl) => {
       let qtyDisplay = "N/A";
 
       if (["plastic", "non woven", "ld cord"].includes(item.category))
-        weightDisplay = `${item.weight.toFixed(2)} kg`;
+        weightDisplay = `${item.weight.toFixed(3)} kg`;
 
       if (["zipper", "fabric", "canvas", "cotton"].includes(item.category)) {
-        qtyDisplay = `${Number(item.qty).toFixed(2)} m`;
+        qtyDisplay = `${Number(item.qty).toFixed(3)} m`;
       } else if (["plastic", "non woven", "ld cord"].includes(item.category)) {
         qtyDisplay = "N/A";
       } else if (
