@@ -10,6 +10,7 @@ import Select from "react-select";
 import { useCategoryArrays } from "../../data/dropdownData";
 import { calculateNonWovenWeight, calculatePvcWeight, isNonWovenCategory, isPvcCategory, NON_WOVEN_DIVISOR, NON_WOVEN_WIDTH_MM, PVC_WEIGHT_FACTOR } from "../../utils/pvcWeight";
 import { useCategories } from "../../context/CategoryContext";
+import { MATERIAL_PROFILE_OPTIONS, TUBING_FOLD_FACTOR, TUBING_WEIGHT_FACTOR } from "../../utils/materialCalculation";
 
 const BulkRmPanel = ({ onClose }) => {
   const [rows, setRows] = useState([]);
@@ -93,6 +94,16 @@ const BulkRmPanel = ({ onClose }) => {
         nonWovenGsm: "",
         nonWovenLengthMtr: "",
         nonWovenTotalWeightKg: 0,
+        calculationProfile: "auto",
+        rollWidthInch: "",
+        rollLengthMtr: "",
+        thicknessMm: "",
+        foldFactor: TUBING_FOLD_FACTOR,
+        weightFactor: TUBING_WEIGHT_FACTOR,
+        rollWeightKg: "",
+        quality: "",
+        packSizePcs: "",
+        consumptionUOM: "",
         attachments: [],
       },
     ]);
@@ -673,6 +684,22 @@ const BulkRmPanel = ({ onClose }) => {
                     </div>
                   </>
                 )}
+
+                <div className="col-span-full border-t border-primary/30 pt-3">
+                  <p className="mb-2 text-sm font-bold text-secondary">Consumption Calculation Profile</p>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
+                    <label className="text-xs font-semibold">Profile<select value={rm.calculationProfile} onChange={(e) => handleChange(index, "calculationProfile", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2">{MATERIAL_PROFILE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+                    <label className="text-xs font-semibold">Roll/Flat Width (Inch)<input type="number" min="0" step="any" value={rm.rollWidthInch} onChange={(e) => handleChange(index, "rollWidthInch", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
+                    <label className="text-xs font-semibold">Roll Length (MTR)<input type="number" min="0" step="any" value={rm.rollLengthMtr} onChange={(e) => handleChange(index, "rollLengthMtr", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
+                    <label className="text-xs font-semibold">Thickness (MM)<input type="number" min="0" step="any" value={rm.thicknessMm} onChange={(e) => handleChange(index, "thicknessMm", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
+                    <label className="text-xs font-semibold">Roll Weight (KG)<input type="number" min="0" step="any" value={rm.rollWeightKg} onChange={(e) => handleChange(index, "rollWeightKg", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
+                    <label className="text-xs font-semibold">Quality<input value={rm.quality} onChange={(e) => handleChange(index, "quality", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
+                    <label className="text-xs font-semibold">Pack Size (PCS)<input type="number" min="0" step="1" value={rm.packSizePcs} onChange={(e) => handleChange(index, "packSizePcs", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
+                    <label className="text-xs font-semibold">Consumption UOM<input value={rm.consumptionUOM} onChange={(e) => handleChange(index, "consumptionUOM", e.target.value)} placeholder="MTR / KG / PCS" className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
+                    <label className="text-xs font-semibold">Fold Factor<input type="number" min="0" step="any" value={rm.foldFactor} onChange={(e) => handleChange(index, "foldFactor", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
+                    <label className="text-xs font-semibold">Weight Factor<input type="number" min="0" step="any" value={rm.weightFactor} onChange={(e) => handleChange(index, "weightFactor", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
+                  </div>
+                </div>
 
                 <div>
                   <label className="text-xs font-semibold text-red-600">

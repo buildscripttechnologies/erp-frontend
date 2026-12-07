@@ -1,7 +1,15 @@
 // import { fabric, plastic, slider, zipper } from "../data/dropdownData";
 
+import { calculateMaterialRate } from "./materialCalculation";
+
 // utils/calc.js
 export const calculateRate = (comp, qtyOverride = null, categoryData) => {
+  const calculated = calculateMaterialRate(
+    { ...comp, qty: qtyOverride ?? comp.qty },
+    categoryData
+  );
+  if (calculated !== null) return Number(calculated.toFixed(3));
+
   const { fabric, slider, plastic, zipper } = categoryData;
 
   const category = (comp.category || "").toLowerCase();
@@ -36,7 +44,6 @@ export const calculateRate = (comp, qtyOverride = null, categoryData) => {
     const grams = comp.grams || 0;
     const baseQtyKg = Number(comp.baseQty) || 1; // baseQty is in KG
     const baseQtyGrams = baseQtyKg * 1000;
-    const qty = Number(comp.qty) || 0;
     if (!grams || !baseQtyGrams || !comp.itemRate) return null;
 
     // Rate = proportion of grams relative to baseQty in grams × itemRate
@@ -47,7 +54,7 @@ export const calculateRate = (comp, qtyOverride = null, categoryData) => {
     // const qty = Number(comp.qty) || 1;
     const inches = Number(comp.width) || 0; // qty here is already in inches
     const baseQtyMeter = Number(comp.baseQty) || 1; // baseQty in meters
-    const baseQtyInches = baseQtyMeter * 39.37; // convert meters → inches
+    const baseQtyInches = baseQtyMeter * 39; // approved business conversion
 
     // console.log(
     //   "q",

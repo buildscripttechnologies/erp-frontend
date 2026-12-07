@@ -1,8 +1,5 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { getBase64ImageFromPDF } from "./convertPDFPageToImage"; // You need this util
-import { calculateRate } from "./calc";
-import { capitalize } from "lodash";
 import { getCompressedImageFromPDF } from "./imageCompress";
 
 export const generateSample = async (
@@ -165,91 +162,20 @@ export const generateSample = async (
     doc.setTextColor("#d8b76a");
     doc.text("Raw Material Consumption", margin, nextTableY);
 
-  const mergedRawMaterials = {};
-  (SampleData.productDetails || []).forEach((item) => {
-    const sku = item.skuCode || "N/A";
-    const qty = Number(item.qty) || 0;
-    const width = Number(item.width) || 0;
-    const grams = Number(item.grams) || 0;
-    const type = item.categoryType; // ✅ ONLY NEW FIELD USED
-
-    if (!mergedRawMaterials[sku]) {
-      mergedRawMaterials[sku] = {
-        skuCode: sku,
-        itemName: item.itemName || "N/A",
-        category: item.category,
-        categoryType: type,
-        qty: 0,
-        weight: 0,
-        attachments: item.attachments || [],
-      };
-    }
-
-    if (type === "W x Q") {
-      const totalMeters = (width * qty) / 39.37;
-      mergedRawMaterials[sku].qty += totalMeters;
-
-    } else if (type === "H x W x Q") {
-      const pieceWidth = Number(item.width) || 0;
-      const pieceHeight = Number(item.height) || 0;
-      const panno = Number(item.panno) || 0;
-
-      if (pieceWidth && pieceHeight && qty && panno) {
-        const perRowA = Math.floor(panno / pieceWidth);
-        const rowsA = perRowA > 0 ? Math.ceil(qty / perRowA) : Infinity;
-        const totalInchesA = rowsA * pieceHeight;
-
-        const perRowB = Math.floor(panno / pieceHeight);
-        const rowsB = perRowB > 0 ? Math.ceil(qty / perRowB) : Infinity;
-        const totalInchesB = rowsB * pieceWidth;
-
-        const bestInches = Math.min(totalInchesA, totalInchesB);
-        mergedRawMaterials[sku].qty += bestInches / 39.37;
-      }
-
-    } else if (type === "G x Q") {
-      mergedRawMaterials[sku].weight += grams / 1000;
-
-    } else if (type === "Q") {
-      mergedRawMaterials[sku].qty += qty;
-    }
-  });
-
-  // --- Display Table (ONLY logic changed) ---
-  const rawMatTableBody = Object.values(mergedRawMaterials).map(
-    (item, index) => {
-      let weightDisplay = "N/A";
-      let qtyDisplay = "N/A";
-
-      if (item.categoryType === "G x Q") {
-        weightDisplay = `${item.weight.toFixed(3)} kg`;
-      }
-
-      if (
-        item.categoryType === "W x Q" ||
-        item.categoryType === "H x W x Q"
-      ) {
-        qtyDisplay = `${Number(item.qty).toFixed(3)} m`;
-      }
-
-      if (item.categoryType === "Q") {
-        qtyDisplay = item.qty;
-      }
-
-      return [
-        index + 1,
-        item.skuCode,
-        item.itemName,
-        item.category,
-        weightDisplay,
-        qtyDisplay,
-      ];
-    }
-  );
+  const rawMatTableBody = (SampleData.consumptionTable || []).map((item, index) => [
+    index + 1,
+    item.skuCode || "N/A",
+    item.itemName || "N/A",
+    item.partName || "-",
+    item.isOverridden
+      ? `${Number(item.finalQty || 0).toFixed(3)} ${item.unit || ""} (Override)`
+      : `${Number(item.finalQty || 0).toFixed(3)} ${item.unit || ""}`,
+    `${Number(item.purchaseRequirement || 0).toFixed(3)} ${item.purchaseUnit || ""}`,
+  ]);
 
     autoTable(doc, {
     startY: nextTableY + 2,
-    head: [["S. No.", "SKU Code", "Item Name", "Category", "Weight", "Qty"]],
+    head: [["S. No.", "SKU Code", "Item Name", "Part", "Consumption", "Purchase Req."]],
     body: rawMatTableBody,
     theme: "grid",
     styles: {

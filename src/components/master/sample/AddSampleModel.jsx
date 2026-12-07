@@ -8,6 +8,8 @@ import { BeatLoader } from "react-spinners";
 import { capitalize } from "lodash";
 import { calculateRate } from "../../../utils/calc";
 import { generateConsumptionTable } from "../../../utils/consumptionTable";
+import { getMaterialCalculationFields, getMaterialDimensionLabel, hasInvalidConsumptionOverride } from "../../../utils/materialCalculation";
+import MaterialConsumptionOverride from "../MaterialConsumptionOverride";
 import { useCategoryArrays } from "../../../data/dropdownData";
 import {
   calculateCostingTotals,
@@ -104,6 +106,7 @@ const AddSampleModal = ({ onClose, onSuccess }) => {
       panno: rm.panno,
       itemName: rm.itemName,
       skuCode: rm.skuCode,
+      ...getMaterialCalculationFields(rm),
     })),
     ...sfgs.map((sfg) => ({
       label: `${sfg.skuCode}: ${sfg.itemName}${sfg.description ? " - " + sfg.description : ""
@@ -329,6 +332,7 @@ const AddSampleModal = ({ onClose, onSuccess }) => {
     recalculateTotals(form, updated);
   };
   const handleSubmit = async () => {
+    if (hasInvalidConsumptionOverride(productDetails)) return toast.error("Override reason is required for every manual consumption override");
     console.log("form", form.partyName, form.productName, form.orderQty);
 
     setLoading(true);
@@ -732,6 +736,7 @@ const AddSampleModal = ({ onClose, onSuccess }) => {
                               updateComponent(index, "itemRate", e.itemRate);
                               updateComponent(index, "itemName", e.itemName);
                               updateComponent(index, "skuCode", e.skuCode);
+                              Object.entries(getMaterialCalculationFields(e)).forEach(([field, value]) => updateComponent(index, field, value));
                             }}
                             styles={{
                               control: (base, state) => ({
@@ -804,7 +809,7 @@ const AddSampleModal = ({ onClose, onSuccess }) => {
                                       ? "Weight (gm)"
                                       : field === "rate"
                                         ? "Rate"
-                                        : `${field} (Inch)`}
+                                        : getMaterialDimensionLabel(comp, field, categoryData)}
                               </label>
                               <input
                                 type={
@@ -832,6 +837,7 @@ const AddSampleModal = ({ onClose, onSuccess }) => {
                         })}
                       </div>
 
+                      <MaterialConsumptionOverride material={comp} categoryData={categoryData} onChange={(field, value) => updateComponent(index, field, value)} />
                       <div className="mt-2 flex w-full justify-between">
                         <div className="flex gap-4 items-center">
                           {/* Cutting Type Dropdown */}

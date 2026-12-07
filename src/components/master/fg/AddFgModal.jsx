@@ -11,6 +11,8 @@ import {
   COSTING_DEFAULTS,
   formatCost,
 } from "../../../utils/costing";
+import { getMaterialCalculationFields, hasInvalidConsumptionOverride } from "../../../utils/materialCalculation";
+import MaterialConsumptionOverride from "../MaterialConsumptionOverride";
 // import { zipper, plastic, slider } from "../../../data/dropdownData";
 
 const AddFgModal = ({ onClose, onAdded }) => {
@@ -283,6 +285,7 @@ const AddFgModal = ({ onClose, onAdded }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (formList.some((item) => hasInvalidConsumptionOverride(item.materials))) return toast.error("Override reason is required for every manual consumption override");
     setLoading(true);
     try {
       const payload = new FormData();
@@ -312,6 +315,9 @@ const AddFgModal = ({ onClose, onAdded }) => {
               isPrint: mat.isPrint,
               isPasting: mat.isPasting,
               cuttingType: mat.cuttingType,
+              ...getMaterialCalculationFields(mat),
+              consumptionOverride: mat.consumptionOverride,
+              consumptionOverrideReason: mat.consumptionOverrideReason,
             });
           } else if (matched.type === "SFG") {
             sfg.push({
@@ -330,6 +336,9 @@ const AddFgModal = ({ onClose, onAdded }) => {
               isPrint: mat.isPrint,
               isPasting: mat.isPasting,
               cuttingType: mat.cuttingType,
+              ...getMaterialCalculationFields(mat),
+              consumptionOverride: mat.consumptionOverride,
+              consumptionOverrideReason: mat.consumptionOverrideReason,
             });
           }
         });
@@ -672,6 +681,7 @@ const AddFgModal = ({ onClose, onAdded }) => {
                                 "itemRate",
                                 selected?.itemRate
                               );
+                              Object.entries(getMaterialCalculationFields(selected || {})).forEach(([field, value]) => handleMaterialChange(index, matIndex, field, value));
                             }}
                             options={[
                               {
@@ -685,6 +695,9 @@ const AddFgModal = ({ onClose, onAdded }) => {
                                     category: c.itemCategory || null,
                                     baseQty: c.baseQty || null,
                                     itemRate: c.rate || null,
+                                    itemName: c.itemName,
+                                    skuCode: c.skuCode,
+                                    ...getMaterialCalculationFields(c),
                                   })),
                               },
                               {
@@ -698,6 +711,9 @@ const AddFgModal = ({ onClose, onAdded }) => {
                                     category: c.itemCategory || null,
                                     baseQty: c.baseQty || 1,
                                     itemRate: c.unitRate || null,
+                                    itemName: c.itemName,
+                                    skuCode: c.skuCode,
+                                    ...getMaterialCalculationFields(c),
                                   })),
                               },
                             ]}
@@ -815,6 +831,7 @@ const AddFgModal = ({ onClose, onAdded }) => {
                         })}
                       </div>
 
+                      <MaterialConsumptionOverride material={mat} categoryData={categoryData} onChange={(field, value) => handleMaterialChange(index, matIndex, field, value)} />
                       <div className="mt-2 flex w-full justify-between">
                         <div className="flex gap-4 items-center">
                           {/* Cutting Type Dropdown */}

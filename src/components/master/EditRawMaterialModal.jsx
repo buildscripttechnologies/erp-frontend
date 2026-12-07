@@ -6,6 +6,7 @@ import { BeatLoader } from "react-spinners";
 import { useCategoryArrays } from "../../data/dropdownData";
 import { useCategories } from "../../context/CategoryContext";
 import { calculateNonWovenWeight, calculatePvcWeight, isNonWovenCategory, isPvcCategory, NON_WOVEN_DIVISOR, NON_WOVEN_WIDTH_MM, PVC_WEIGHT_FACTOR } from "../../utils/pvcWeight";
+import { MATERIAL_PROFILE_OPTIONS, TUBING_FOLD_FACTOR, TUBING_WEIGHT_FACTOR } from "../../utils/materialCalculation";
 const EditRawMaterialModal = ({
   rawMaterial = [],
   onClose,
@@ -522,6 +523,15 @@ const EditRawMaterialModal = ({
               <div className="flex flex-col"><label className="text-xs font-semibold text-black">Total Weight (kg)</label><div className="w-full px-4 py-2 border border-primary rounded bg-gray-50 font-semibold">{Number(formData.nonWovenTotalWeightKg || 0).toFixed(3)}</div></div>
             </>
           )}
+          <div className="col-span-full border-t border-primary/30 pt-3">
+            <p className="mb-2 text-sm font-bold text-secondary">Consumption Calculation Profile</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
+              <label className="text-xs font-semibold">Profile<select value={formData.calculationProfile || "auto"} onChange={(e) => handleChange("calculationProfile", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2">{MATERIAL_PROFILE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+              {[ ["rollWidthInch", "Roll/Flat Width (Inch)"], ["rollLengthMtr", "Roll Length (MTR)"], ["thicknessMm", "Thickness (MM)"], ["rollWeightKg", "Roll Weight (KG)"], ["packSizePcs", "Pack Size (PCS)"], ["foldFactor", "Fold Factor"], ["weightFactor", "Weight Factor"] ].map(([field, label]) => <label key={field} className="text-xs font-semibold">{label}<input type="number" min="0" step="any" value={formData[field] ?? (field === "foldFactor" ? TUBING_FOLD_FACTOR : field === "weightFactor" ? TUBING_WEIGHT_FACTOR : "")} onChange={(e) => handleChange(field, e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>)}
+              <label className="text-xs font-semibold">Quality<input value={formData.quality || ""} onChange={(e) => handleChange("quality", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
+              <label className="text-xs font-semibold">Consumption UOM<input value={formData.consumptionUOM || ""} onChange={(e) => handleChange("consumptionUOM", e.target.value)} placeholder="MTR / KG / PCS" className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
+            </div>
+          </div>
           <div className="mt-1 flex items-center">
             <label className="text-base font-semibold text-red-600 mr-2">
               Total Rate :

@@ -1,6 +1,41 @@
-// import { fabric, plastic, slider, zipper } from "../data/dropdownData";
+import {
+  calculateMaterialConsumption,
+  formatThreeDecimals,
+} from "./materialCalculation";
 
 export const generateConsumptionTable = (productDetails = [], categoryData) => {
+  const { plastic = [] } = categoryData;
+  return (productDetails || []).map((item, index) => {
+    const result = calculateMaterialConsumption(item, categoryData);
+    const category = (item.category || "").toLowerCase();
+    const isPlastic = plastic.includes(category);
+    return {
+      rowKey: item._id || item.rowKey || `${item.skuCode || "item"}-${index + 1}`,
+      skuCode: item.skuCode || "",
+      itemName: item.itemName || "N/A",
+      partName: item.partName || "",
+      category,
+      profile: result.profile,
+      calculatedQty: result.calculatedQty,
+      overriddenQty: result.isOverridden ? result.finalQty : null,
+      finalQty: result.finalQty,
+      unit: result.unit,
+      purchaseRequirement: result.purchaseRequirement,
+      purchaseUnit: result.purchaseUnit,
+      isOverridden: result.isOverridden,
+      overrideReason: result.overrideReason,
+      weight: isPlastic || result.unit === "KG"
+        ? `${formatThreeDecimals(result.finalQty)} kg`
+        : "N/A",
+      qty: result.unit === "KG"
+        ? "N/A"
+        : `${formatThreeDecimals(result.finalQty)} ${result.unit.toLowerCase()}`,
+    };
+  });
+};
+
+/* Legacy implementation retained below for reference during migration.
+export const generateLegacyConsumptionTable = (productDetails = [], categoryData) => {
   const { fabric, slider, plastic, zipper } = categoryData;
   const mergedRawMaterials = {};
   // console.log("product details", productDetails);
@@ -103,3 +138,4 @@ export const generateConsumptionTable = (productDetails = [], categoryData) => {
 
   return consumptionTable;
 };
+*/

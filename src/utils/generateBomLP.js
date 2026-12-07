@@ -1,8 +1,5 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { getBase64ImageFromPDF } from "./convertPDFPageToImage"; // You need this util
-import { calculateRate } from "./calc";
-import { capitalize } from "lodash";
 import { getCompressedImageFromPDF } from "./imageCompress";
 
 export const generateBomLP = async (
@@ -79,7 +76,7 @@ export const generateBomLP = async (
         { content: "Product Size:", styles: { fontStyle: "bold" } },
         `${bomData.height ?? 0}  x ${bomData.width ?? 0} x ${
           bomData.depth ?? 0
-        } (In)` || "",
+        } (In)`,
       ],
       // Row 3
       [
@@ -193,16 +190,16 @@ export const generateBomLP = async (
         index + 1,
         item.skuCode || "N/A",
         item.itemName || "N/A",
-        item.category || "N/A",
-        item.weight || "N/A",
-        item.qty || "N/A",
+        item.partName || "-",
+        item.isOverridden ? `${Number(item.finalQty || 0).toFixed(3)} ${item.unit || ""} (Override)` : `${Number(item.finalQty || 0).toFixed(3)} ${item.unit || ""}`,
+        `${Number(item.purchaseRequirement || 0).toFixed(3)} ${item.purchaseUnit || ""}`,
       ]
     );
 
     autoTable(doc, {
       startY: nextTableY + 2,
       head: [
-        ["S. No.", "SKU Code", "Item Name", "Category", "Weight", "Qty"],
+        ["S. No.", "SKU Code", "Item Name", "Part", "Consumption", "Purchase Req."],
       ],
       body: consumptionBody,
       theme: "grid",
