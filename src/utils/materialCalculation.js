@@ -26,7 +26,7 @@ export const inferMaterialProfileFromCategory = (categoryValue, itemName = "", c
   const combined = `${category} ${name}`;
   const matches = (values = []) => values.map(normalized).includes(category);
 
-  if (combined.includes("tubing") || combined.includes("tube pvc")) return "tubing";
+  if (category === "pvc" || combined.includes("tubing") || combined.includes("tube pvc")) return "tubing";
   if (combined.includes("niwar")) return "niwar";
   if (combined.includes("cord") || combined.includes("vayer") || combined.includes("wire")) return "cord";
   if (matches(categoryData.zipper) || combined.includes("zipper") || /\bzip\b/.test(combined)) return "zipper";
