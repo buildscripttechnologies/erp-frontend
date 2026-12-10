@@ -8,9 +8,10 @@ import { BeatLoader } from "react-spinners";
 
 import Select from "react-select";
 import { useCategoryArrays } from "../../data/dropdownData";
-import { calculateNonWovenWeight, calculatePvcWeight, isNonWovenCategory, isPvcCategory, NON_WOVEN_DIVISOR, NON_WOVEN_WIDTH_MM, PVC_WEIGHT_FACTOR } from "../../utils/pvcWeight";
+import { calculateNonWovenWeight, calculatePvcWeight, isNonWovenCategory, isPvcCategory, NON_WOVEN_DIVISOR, NON_WOVEN_WIDTH_MM } from "../../utils/pvcWeight";
 import { useCategories } from "../../context/CategoryContext";
-import { MATERIAL_PROFILE_OPTIONS, TUBING_FOLD_FACTOR, TUBING_WEIGHT_FACTOR } from "../../utils/materialCalculation";
+import { TUBING_FOLD_FACTOR, TUBING_WEIGHT_FACTOR, inferMaterialProfileFromCategory } from "../../utils/materialCalculation";
+import MaterialProfileFields from "./MaterialProfileFields";
 
 const BulkRmPanel = ({ onClose }) => {
   const [rows, setRows] = useState([]);
@@ -113,6 +114,21 @@ const BulkRmPanel = ({ onClose }) => {
     setRows((prev) => {
       const updated = [...prev];
       updated[index][field] = value;
+
+      const categoryData = { fabric, slider, zipper };
+      if (field === "itemCategory") {
+        updated[index].calculationProfile = inferMaterialProfileFromCategory(value, updated[index].itemName, categoryData);
+      }
+      if (field === "rollWidthInch") {
+        updated[index].panno = value;
+        updated[index].pvcRollSizeInch = value;
+      } else if (field === "rollLengthMtr") {
+        updated[index].pvcLengthMtr = value;
+      } else if (field === "thicknessMm") {
+        updated[index].pvcRollWidthMm = value;
+      } else if (field === "packSizePcs") {
+        updated[index].pkgQty = value;
+      }
 
       // const baseRate = updated[index].baseRate || 0;
       // const gst = updated[index].gst || 0;
@@ -602,64 +618,6 @@ const BulkRmPanel = ({ onClose }) => {
                     ))}
                   </select>
                 </div>
-                {fabric.includes(rm.itemCategory.toLowerCase()) && (
-                  <>
-                    <div>
-                      <label className="text-xs font-semibold text-[#292926]">
-                        Panno
-                      </label>
-                      <input
-                        type="number"
-                        placeholder="Panno"
-                        value={rm.panno}
-                        onChange={(e) =>
-                          handleChange(index, "panno", e.target.value)
-                        }
-                        className="w-full px-4 py-2 border border-primary rounded focus:outline-none focus:ring-2 focus:ring-primary"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-[#292926]">
-                        SqInch Rate
-                      </label>
-                      <input
-                        type="number"
-                        placeholder="SqInch Rate"
-                        value={rm.sqInchRate}
-                        onChange={(e) =>
-                          handleChange(index, "sqInchRate", e.target.value)
-                        }
-                        className="w-full px-4 py-2 border border-primary rounded focus:outline-none focus:ring-2 focus:ring-primary"
-                      />
-                    </div>
-                  </>
-                )}
-
-                {isPvcCategory(rm.itemCategory) && (
-                  <>
-                    <div>
-                      <label className="text-xs font-semibold text-[#292926]">Roll Size (inch)</label>
-                      <input type="number" min="0" step="any" placeholder="15" value={rm.pvcRollSizeInch} onChange={(e) => handleChange(index, "pvcRollSizeInch", e.target.value)} className="w-full px-4 py-2 border border-primary rounded focus:outline-none focus:ring-2 focus:ring-primary" />
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-[#292926]">Roll Width (mm)</label>
-                      <input type="number" min="0" step="any" placeholder="23" value={rm.pvcRollWidthMm} onChange={(e) => handleChange(index, "pvcRollWidthMm", e.target.value)} className="w-full px-4 py-2 border border-primary rounded focus:outline-none focus:ring-2 focus:ring-primary" />
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-[#292926]">Length (mtr)</label>
-                      <input type="number" min="0" step="any" placeholder="100" value={rm.pvcLengthMtr} onChange={(e) => handleChange(index, "pvcLengthMtr", e.target.value)} className="w-full px-4 py-2 border border-primary rounded focus:outline-none focus:ring-2 focus:ring-primary" />
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-[#292926]">Code Fix</label>
-                      <div className="w-full px-4 py-2 border border-gray-300 rounded bg-gray-50">{PVC_WEIGHT_FACTOR}</div>
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-[#292926]">Total Weight (kg)</label>
-                      <div className="w-full px-4 py-2 border border-primary rounded bg-gray-50 font-semibold">{Number(rm.pvcTotalWeightKg || 0).toFixed(3)}</div>
-                    </div>
-                  </>
-                )}
-
                 {isNonWovenCategory(rm.itemCategory) && (
                   <>
                     <div>
@@ -685,21 +643,11 @@ const BulkRmPanel = ({ onClose }) => {
                   </>
                 )}
 
-                <div className="col-span-full border-t border-primary/30 pt-3">
-                  <p className="mb-2 text-sm font-bold text-secondary">Consumption Calculation Profile</p>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
-                    <label className="text-xs font-semibold">Profile<select value={rm.calculationProfile} onChange={(e) => handleChange(index, "calculationProfile", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2">{MATERIAL_PROFILE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-                    <label className="text-xs font-semibold">Roll/Flat Width (Inch)<input type="number" min="0" step="any" value={rm.rollWidthInch} onChange={(e) => handleChange(index, "rollWidthInch", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
-                    <label className="text-xs font-semibold">Roll Length (MTR)<input type="number" min="0" step="any" value={rm.rollLengthMtr} onChange={(e) => handleChange(index, "rollLengthMtr", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
-                    <label className="text-xs font-semibold">Thickness (MM)<input type="number" min="0" step="any" value={rm.thicknessMm} onChange={(e) => handleChange(index, "thicknessMm", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
-                    <label className="text-xs font-semibold">Roll Weight (KG)<input type="number" min="0" step="any" value={rm.rollWeightKg} onChange={(e) => handleChange(index, "rollWeightKg", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
-                    <label className="text-xs font-semibold">Quality<input value={rm.quality} onChange={(e) => handleChange(index, "quality", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
-                    <label className="text-xs font-semibold">Pack Size (PCS)<input type="number" min="0" step="1" value={rm.packSizePcs} onChange={(e) => handleChange(index, "packSizePcs", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
-                    <label className="text-xs font-semibold">Consumption UOM<input value={rm.consumptionUOM} onChange={(e) => handleChange(index, "consumptionUOM", e.target.value)} placeholder="MTR / KG / PCS" className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
-                    <label className="text-xs font-semibold">Fold Factor<input type="number" min="0" step="any" value={rm.foldFactor} onChange={(e) => handleChange(index, "foldFactor", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
-                    <label className="text-xs font-semibold">Weight Factor<input type="number" min="0" step="any" value={rm.weightFactor} onChange={(e) => handleChange(index, "weightFactor", e.target.value)} className="mt-1 w-full rounded border border-primary px-3 py-2" /></label>
-                  </div>
-                </div>
+                <MaterialProfileFields
+                  material={rm}
+                  categoryData={{ fabric, slider, zipper }}
+                  onChange={(field, value) => handleChange(index, field, value)}
+                />
 
                 <div>
                   <label className="text-xs font-semibold text-red-600">

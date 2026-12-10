@@ -20,22 +20,34 @@ export const MATERIAL_PROFILE_OPTIONS = [
   { value: "direct", label: "Direct Quantity" },
 ];
 
+export const inferMaterialProfileFromCategory = (categoryValue, itemName = "", categoryData = {}) => {
+  const category = normalized(categoryValue);
+  const name = normalized(itemName);
+  const combined = `${category} ${name}`;
+  const matches = (values = []) => values.map(normalized).includes(category);
+
+  if (combined.includes("tubing") || combined.includes("tube pvc")) return "tubing";
+  if (combined.includes("niwar")) return "niwar";
+  if (combined.includes("cord") || combined.includes("vayer") || combined.includes("wire")) return "cord";
+  if (matches(categoryData.zipper) || combined.includes("zipper") || /\bzip\b/.test(combined)) return "zipper";
+  if (matches(categoryData.slider) || combined.includes("slider")) return "slider";
+  if (
+    matches(categoryData.fabric) ||
+    ["fabric", "lining", "eva", "canvas", "cotton", "foam"].some((word) => combined.includes(word))
+  ) return "fabric";
+  return "direct";
+};
+
 export const resolveMaterialProfile = (material = {}, categoryData = {}) => {
   if (material.calculationProfile && material.calculationProfile !== "auto") {
     return material.calculationProfile;
   }
 
-  const category = normalized(material.category || material.itemCategory);
-  const name = normalized(material.itemName);
-  const matches = (values = []) => values.map(normalized).includes(category);
-
-  if (name.includes("tubing") || (name.includes("pvc") && material.pvcRollSizeInch)) return "tubing";
-  if (name.includes("niwar")) return "niwar";
-  if (name.includes("cord") || name.includes("vayer") || name.includes("wire")) return "cord";
-  if (matches(categoryData.zipper)) return "zipper";
-  if (matches(categoryData.slider)) return "slider";
-  if (matches(categoryData.fabric)) return "fabric";
-  return "direct";
+  return inferMaterialProfileFromCategory(
+    material.category || material.itemCategory,
+    material.itemName,
+    categoryData
+  );
 };
 
 export const calculateMaterialConsumption = (material = {}, categoryData = {}) => {
