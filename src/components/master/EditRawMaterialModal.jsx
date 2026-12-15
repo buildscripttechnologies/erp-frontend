@@ -57,8 +57,17 @@ const EditRawMaterialModal = ({
   const handleChange = (field, value) => {
     const updatedForm = {
       ...formData,
-      [field]: value,
+      ...(field === "materialPreset" ? value : { [field]: value }),
     };
+
+    if (field === "materialPreset") {
+      const findUom = (name) => uoms.find((item) => item.unitName?.toUpperCase() === name);
+      const purchaseUom = findUom(value.purchaseUOMName);
+      const stockUom = findUom(value.stockUOMName);
+      updatedForm.purchaseUOM = purchaseUom?.unitName || "";
+      updatedForm.stockUOM = stockUom?.unitName || "";
+      updatedForm.pkgQty = value.packSizePcs ?? updatedForm.pkgQty;
+    }
 
     const categoryData = { fabric, slider, zipper };
     if (field === "itemCategory") {

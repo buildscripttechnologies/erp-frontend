@@ -113,7 +113,16 @@ const BulkRmPanel = ({ onClose }) => {
   const handleChange = (index, field, value) => {
     setRows((prev) => {
       const updated = [...prev];
-      updated[index][field] = value;
+      if (field === "materialPreset") {
+        const findUomId = (name) => uoms.find((uom) => uom.unitName?.toUpperCase() === name)?._id || "";
+        Object.assign(updated[index], value, {
+          purchaseUOM: findUomId(value.purchaseUOMName),
+          stockUOM: findUomId(value.stockUOMName),
+        });
+        updated[index].pkgQty = value.packSizePcs ?? updated[index].pkgQty;
+      } else {
+        updated[index][field] = value;
+      }
 
       const categoryData = { fabric, slider, zipper };
       if (field === "itemCategory") {

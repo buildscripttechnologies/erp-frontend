@@ -20,6 +20,29 @@ export const MATERIAL_PROFILE_OPTIONS = [
   { value: "direct", label: "Direct Quantity" },
 ];
 
+export const SLIDER_CONVERSION_PRESETS = [
+  { value: "metal", label: "Metal Slider — PCS to PCS", packSizePcs: 0, quality: "Metal", purchaseUOMName: "PCS", stockUOMName: "PCS" },
+  { value: "plastic-1000", label: "Plastic Slider — 1 PKT = 1000 PCS", packSizePcs: 1000, quality: "Plastic", purchaseUOMName: "PKT", stockUOMName: "PCS" },
+];
+
+export const CORD_CONVERSION_PRESETS = [
+  { value: "plastic-7", label: "Code Wire Plastic 7 mm — 1 KG = 95 MTR", rollLengthMtr: 95, rollWeightKg: 1, quality: "Plastic 7 mm", purchaseUOMName: "KGS", stockUOMName: "METER" },
+  { value: "plastic-8", label: "Code Wire Plastic 8 mm — 1 KG = 90 MTR", rollLengthMtr: 90, rollWeightKg: 1, quality: "Plastic 8 mm", purchaseUOMName: "KGS", stockUOMName: "METER" },
+  { value: "plastic-9", label: "Code Wire Plastic 9 mm — 1 KG = 85 MTR", rollLengthMtr: 85, rollWeightKg: 1, quality: "Plastic 9 mm", purchaseUOMName: "KGS", stockUOMName: "METER" },
+  { value: "cotton-rope-7", label: "Cotton Rope 7 mm — 1 KG = 39 MTR", rollLengthMtr: 39, rollWeightKg: 1, quality: "Cotton Rope 7 mm", purchaseUOMName: "KGS", stockUOMName: "METER" },
+];
+
+export const NIWAR_CONVERSION_PRESETS = [
+  { value: "polyester-25-300", label: "Polyester 25 mm — 0.300 KG = 100 MTR", rollLengthMtr: 100, rollWeightKg: 0.3, quality: "Polyester 25 mm / 0.300 KG", purchaseUOMName: "KGS", stockUOMName: "METER" },
+  { value: "polyester-25-400", label: "Polyester 25 mm — 0.400 KG = 100 MTR", rollLengthMtr: 100, rollWeightKg: 0.4, quality: "Polyester 25 mm / 0.400 KG", purchaseUOMName: "KGS", stockUOMName: "METER" },
+  { value: "polyester-25-500", label: "Polyester 25 mm — 0.500 KG = 100 MTR", rollLengthMtr: 100, rollWeightKg: 0.5, quality: "Polyester 25 mm / 0.500 KG", purchaseUOMName: "KGS", stockUOMName: "METER" },
+  { value: "polyester-32-550", label: "Polyester 32 mm — 0.550 KG = 50 MTR", rollLengthMtr: 50, rollWeightKg: 0.55, quality: "Polyester 32 mm / 0.550 KG", purchaseUOMName: "KGS", stockUOMName: "METER" },
+  { value: "basket-38-750", label: "Basket 38 mm — 0.750 KG = 50 MTR", rollLengthMtr: 50, rollWeightKg: 0.75, quality: "Basket 38 mm / 0.750 KG", purchaseUOMName: "KGS", stockUOMName: "METER" },
+  { value: "tiger-38-800", label: "Tiger 38 mm — 0.800 KG = 45 MTR", rollLengthMtr: 45, rollWeightKg: 0.8, quality: "Tiger 38 mm / 0.800 KG", purchaseUOMName: "KGS", stockUOMName: "METER" },
+  { value: "king-38-3line", label: "King 38 mm 3 Line — MTR @ ₹10", rollLengthMtr: 1, rollWeightKg: 0, quality: "King 38 mm 3 Line", rate: 10, purchaseUOMName: "METER", stockUOMName: "METER" },
+  { value: "cotton-webbing-38", label: "Cotton Webbing 38 mm — 1 KG = 42 MTR", rollLengthMtr: 42, rollWeightKg: 1, quality: "Cotton Webbing 38 mm", purchaseUOMName: "KGS", stockUOMName: "METER" },
+];
+
 export const inferMaterialProfileFromCategory = (categoryValue, itemName = "", categoryData = {}) => {
   const category = normalized(categoryValue);
   const name = normalized(itemName);
@@ -27,8 +50,8 @@ export const inferMaterialProfileFromCategory = (categoryValue, itemName = "", c
   const matches = (values = []) => values.map(normalized).includes(category);
 
   if (category === "pvc" || combined.includes("tubing") || combined.includes("tube pvc")) return "tubing";
-  if (combined.includes("niwar")) return "niwar";
-  if (combined.includes("cord") || combined.includes("vayer") || combined.includes("wire")) return "cord";
+  if (combined.includes("niwar") || combined.includes("nivar") || combined.includes("webbing")) return "niwar";
+  if (combined.includes("cord") || combined.includes("vayer") || combined.includes("wire") || combined.includes("rope")) return "cord";
   if (matches(categoryData.zipper) || combined.includes("zipper") || /\bzip\b/.test(combined)) return "zipper";
   if (matches(categoryData.slider) || combined.includes("slider")) return "slider";
   if (
@@ -109,9 +132,9 @@ export const calculateMaterialConsumption = (material = {}, categoryData = {}) =
   if (profile === "zipper" && rollLengthMtr > 0) {
     purchaseRequirement = Math.ceil(finalQty / rollLengthMtr);
     purchaseUnit = "ROLL";
-  } else if (profile === "slider" && packSizePcs > 0 && normalized(purchaseUnit).includes("packet")) {
+  } else if (profile === "slider" && packSizePcs > 0 && ["packet", "pkt"].some((name) => normalized(purchaseUnit).includes(name))) {
     purchaseRequirement = Math.ceil(finalQty / packSizePcs);
-    purchaseUnit = "PACKET";
+    purchaseUnit = "PKT";
   }
 
   return {
