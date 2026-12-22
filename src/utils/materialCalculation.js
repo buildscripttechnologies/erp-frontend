@@ -110,7 +110,7 @@ export const calculateMaterialConsumption = (material = {}, categoryData = {}) =
       qty;
     unit = "KG";
   } else if (profile === "niwar" || profile === "cord") {
-    const requiredMeters = profile === "cord" ? (width / INCHES_PER_METER) * qty : width * qty;
+    const requiredMeters = (width / INCHES_PER_METER) * qty;
     if (normalized(material.purchaseUOMName).includes("kg") && rollLengthMtr > 0) {
       calculatedQty = (requiredMeters / rollLengthMtr) * rollWeightKg;
       unit = "KG";
@@ -179,8 +179,7 @@ export const hasInvalidConsumptionOverride = (materials = []) =>
 
 export const getMaterialDimensionLabel = (material, field, categoryData) => {
   const profile = resolveMaterialProfile(material, categoryData);
-  if (field === "width" && profile === "cord") return "Required Length (Inch)";
-  if (field === "width" && profile === "niwar") return "Required Length (MTR)";
+  if (field === "width" && (profile === "cord" || profile === "niwar")) return "Required Length (Inch)";
   if (field === "width" && profile === "zipper") return "ZIP Length (Inch)";
   if (field === "width" && profile === "tubing") return "Cutting Size (Inch)";
   return `${field} (Inch)`;
