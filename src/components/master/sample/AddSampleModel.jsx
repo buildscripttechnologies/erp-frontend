@@ -753,14 +753,12 @@ const AddSampleModal = ({ onClose, onSuccess }) => {
                           />
                         </div>
 
-                        {/* Height, Width, Depth, Qty Fields */}
+                        {/* Component detail fields */}
                         {[
                           "partName",
                           "height",
                           "width",
-                          "depth",
                           "qty",
-                          "grams",
                           "rate",
                         ].map((field) => {
                           // Hide based on category

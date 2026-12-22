@@ -860,13 +860,12 @@ const UpdateFgModal = ({ fg, onClose, onUpdated }) => {
                       />
                     </div>
 
-                    {/* Height, Width, Depth, Qty Fields */}
+                    {/* Component detail fields */}
                     {[
                       "partName",
                       "height",
                       "width",
                       "qty",
-                      "grams",
                       "rate",
                     ].map((field) => {
                       // Hide based on category
