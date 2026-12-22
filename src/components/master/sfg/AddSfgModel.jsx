@@ -879,6 +879,18 @@ const AddSfgModal = ({ onClose, onAdded }) => {
                               <option value="Table Cutting">
                                 Table Cutting
                               </option>
+                              <option value="Mini cutting machine">
+                                Mini cutting machine
+                              </option>
+                              <option value="Cutting Machine">
+                                Cutting Machine
+                              </option>
+                              <option value="Cutting Table -1">
+                                Cutting Table -1
+                              </option>
+                              <option value="Cutting Table -2">
+                                Cutting Table -2
+                              </option>
                             </select>
 
                             {/* Print Checkbox */}

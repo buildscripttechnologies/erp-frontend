@@ -6,6 +6,10 @@ export const cuttingType = [
   "Press Cutting",
   "Laser Cutting",
   "Table Cutting",
+  "Mini cutting machine",
+  "Cutting Machine",
+  "Cutting Table -1",
+  "Cutting Table -2",
   "Zipper/Niwar Cutting",
   "Accessories",
 ];
