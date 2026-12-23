@@ -194,6 +194,12 @@ const AddSfgModal = ({ onClose, onAdded }) => {
     let updated = [...formList];
     let comp = updated[index].materials[matIndex];
     const orderQty = 1;
+    if (
+      comp.cuttingType === "Accessories" &&
+      (field === "isPrint" || field === "isPasting")
+    ) {
+      value = false;
+    }
     const category = (comp.category || "").toLowerCase();
 
     if (field === "qty") {
@@ -203,6 +209,10 @@ const AddSfgModal = ({ onClose, onAdded }) => {
       comp.grams = Number(value) || 0;
     } else {
       comp[field] = value;
+    }
+    if (field === "cuttingType" && value === "Accessories") {
+      comp.isPrint = false;
+      comp.isPasting = false;
     }
     // if (plastic.includes(category)) {
     //   // scale grams with orderQty
@@ -891,6 +901,7 @@ const AddSfgModal = ({ onClose, onAdded }) => {
                               <option value="Cutting Table -2">
                                 Cutting Table -2
                               </option>
+                              <option value="Accessories">Accessories</option>
                             </select>
 
                             {/* Print Checkbox */}

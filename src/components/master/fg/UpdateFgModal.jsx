@@ -244,6 +244,12 @@ const UpdateFgModal = ({ fg, onClose, onUpdated }) => {
     const updated = [...form.materials];
     const comp = updated[index];
     const orderQty = 1;
+    if (
+      comp.cuttingType === "Accessories" &&
+      (field === "isPrint" || field === "isPasting")
+    ) {
+      value = false;
+    }
     const category = (comp.category || "").toLowerCase();
     if (field === "qty") {
       // user is entering per-unit qty or per-unit grams
@@ -252,6 +258,10 @@ const UpdateFgModal = ({ fg, onClose, onUpdated }) => {
       comp.grams = Number(value) || 0;
     } else {
       comp[field] = value;
+    }
+    if (field === "cuttingType" && value === "Accessories") {
+      comp.isPrint = false;
+      comp.isPasting = false;
     }
 
     // if (["plastic", "non woven","ld cord"].includes(category)) {
@@ -965,6 +975,7 @@ const UpdateFgModal = ({ fg, onClose, onUpdated }) => {
                         <option value="Cutting Machine">Cutting Machine</option>
                         <option value="Cutting Table -1">Cutting Table -1</option>
                         <option value="Cutting Table -2">Cutting Table -2</option>
+                        <option value="Accessories">Accessories</option>
                       </select>
 
                       {/* Print Checkbox */}

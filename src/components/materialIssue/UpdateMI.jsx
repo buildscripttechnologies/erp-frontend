@@ -188,6 +188,7 @@ const UpdateMI = ({ MIData, onClose, onUpdated }) => {
           // Determine new currentStatus
           let newStatus = item.currentStatus;
           if (isPending && item.cuttingType && isSelected) {
+            const isAccessory = item.cuttingType === "Accessories";
             newStatus =
               item.jobWorkType === "Inside Company"
                 ? "Yet to Start"
@@ -229,8 +230,11 @@ const UpdateMI = ({ MIData, onClose, onUpdated }) => {
               item.itemName
             );
 
-            if (cuttingStageIndex == "-1") {
+            if (!isAccessory && cuttingStageIndex == "-1") {
               newStages.push({ stage: "Cutting", status: cuttingStatus });
+            }
+            if (isAccessory && cuttingStageIndex >= 0) {
+              newStages.splice(cuttingStageIndex, 1);
             }
           } else {
             // If item not selected, ensure Material Issue exists with Pending
@@ -246,7 +250,16 @@ const UpdateMI = ({ MIData, onClose, onUpdated }) => {
 
           return {
             ...item,
-            currentStatus: newStatus,
+            currentStatus:
+              isPending &&
+              item.cuttingType === "Accessories" &&
+              isSelected
+                ? "Completed"
+                : newStatus,
+            isPrint:
+              item.cuttingType === "Accessories" ? false : item.isPrint,
+            isPasting:
+              item.cuttingType === "Accessories" ? false : item.isPasting,
             cuttingType: isSelected ? item.cuttingType : "",
             jobWorkType: isSelected ? item.jobWorkType : "",
             vendor: isSelected ? item.vendor : "",

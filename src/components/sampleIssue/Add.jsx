@@ -72,7 +72,10 @@ const Add = ({ onClose, onAdded }) => {
       );
 
       const isInvalid = selectedItems.some((it) => {
-        if (!it.cuttingType || !it.jobWorkType) {
+        if (
+          !it.cuttingType ||
+          (it.cuttingType !== "Accessories" && !it.jobWorkType)
+        ) {
           return true;
         }
         if (it.jobWorkType === "Outside Company" && !it.vendor) {
@@ -109,26 +112,29 @@ const Add = ({ onClose, onAdded }) => {
           // Case 1: Item is still Pending
           if (item.currentStatus === "Pending") {
             if (isChecked) {
+              const isAccessory = item.cuttingType === "Accessories";
               // Material issued ✅
               return {
                 ...item,
-                currentStatus:
-                  item.jobWorkType === "Inside Company"
+                currentStatus: isAccessory
+                  ? "Completed"
+                  : item.jobWorkType === "Inside Company"
                     ? "Yet to Start"
                     : "In Progress",
-                stages: [
-                  {
-                    stage: "Material Issue",
-                    status: "Completed",
-                  },
-                  {
-                    stage: "Cutting",
-                    status:
-                      item.jobWorkType === "Inside Company"
-                        ? "Yet to Start"
-                        : "In Progress",
-                  },
-                ],
+                isPrint: isAccessory ? false : item.isPrint,
+                isPasting: isAccessory ? false : item.isPasting,
+                stages: isAccessory
+                  ? [{ stage: "Material Issue", status: "Completed" }]
+                  : [
+                      { stage: "Material Issue", status: "Completed" },
+                      {
+                        stage: "Cutting",
+                        status:
+                          item.jobWorkType === "Inside Company"
+                            ? "Yet to Start"
+                            : "In Progress",
+                      },
+                    ],
               };
             } else {
               // Material not issued ❌
