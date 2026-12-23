@@ -1,58 +1,100 @@
-import { useEffect, useState } from "react";
-import { TbTransfer } from "react-icons/tb";
+import { useEffect, useMemo, useState } from "react";
 import axios from "../../utils/axios";
 import { BeatLoader } from "react-spinners";
 import toast from "react-hot-toast";
+import PropTypes from "prop-types";
 
 const StockTransfer = ({ item, onTransfer, onClose }) => {
-  const [openTransferModal, setOpenTransferModal] = useState(false);
   const [transferQty, setTransferQty] = useState("");
   const [toWarehouse, setToWarehouse] = useState("");
-  const [fromWarehouse, setFromWarehouse] = useState(item.warehouse || "");
+  const [fromLocation, setFromLocation] = useState(
+    item.sourceLocation ? String(item.sourceLocation) : ""
+  );
+  const [toLocation, setToLocation] = useState("");
+  const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(false);
   const [warehouses, setWarehouses] = useState([]);
-  useEffect(() => {
-    const fetchCompanyDetails = async () => {
-      try {
-        const res = await axios.get("/settings/company-details");
+  const [locations, setLocations] = useState([]);
 
-        setWarehouses(res.data.warehouses || []);
+  const fromWarehouse = item.warehouse || "";
+  const availableQty = Number(item.availableQty) || 0;
+
+  useEffect(() => {
+    const fetchOptions = async () => {
+      try {
+        const [companyResponse, locationResponse] = await Promise.all([
+          axios.get("/settings/company-details"),
+          axios.get("/locations/get-all?limit=10000&isActive=true"),
+        ]);
+        setWarehouses(companyResponse.data.warehouses || []);
+        setLocations(locationResponse.data.data || []);
       } catch {
-        toast.error("Failed to fetch warehouse details");
+        toast.error("Failed to fetch warehouse/location details");
       }
     };
-    fetchCompanyDetails();
+    fetchOptions();
   }, []);
+
+  const targetLocations = useMemo(
+    () =>
+      locations.filter(
+        (location) =>
+          !(
+            toWarehouse === fromWarehouse &&
+            String(location._id) === String(fromLocation)
+          )
+      ),
+    [locations, toWarehouse, fromWarehouse, fromLocation]
+  );
+
   const handleTransfer = async () => {
-    if (!transferQty || !toWarehouse || !fromWarehouse) {
-      toast.error("Please fill both quantity and warehouse");
+    const quantity = Number(transferQty);
+    if (
+      !quantity ||
+      quantity <= 0 ||
+      !fromWarehouse ||
+      !toWarehouse ||
+      !fromLocation ||
+      !toLocation ||
+      !reason.trim()
+    ) {
+      toast.error("Please fill quantity, locations, warehouse and reason");
+      return;
+    }
+    if (quantity > availableQty) {
+      toast.error(
+        `Only ${availableQty.toFixed(3)} stock is available in ${fromWarehouse}`
+      );
+      return;
+    }
+    if (
+      fromWarehouse === toWarehouse &&
+      String(fromLocation) === String(toLocation)
+    ) {
+      toast.error("Source and destination cannot be the same");
       return;
     }
 
     try {
       setLoading(true);
-
-      let res = await axios.post(`/stocks/transfer`, {
-        sku: item.skuCode,
-        qty: Number(transferQty),
-        fromWarehouse: fromWarehouse,
-        toWarehouse: toWarehouse,
+      const response = await axios.post("/stocks/transfer", {
+        itemId: item.itemId,
+        itemType: "RM",
+        qty: quantity,
+        fromWarehouse,
+        toWarehouse,
+        fromLocation,
+        toLocation,
+        reason: reason.trim(),
       });
-
-      console.log(res.data);
-
-      if (res.data.error) {
-        toast.error(res.data.error);
+      if (response.data.status === 403) {
+        toast.error(response.data.message);
         return;
       }
-
-      toast.success("Stock transferred successfully");
-      onTransfer && onTransfer();
-
-      setOpenTransferModal(false);
-      setTransferQty("");
-      setToWarehouse("");
-      setFromWarehouse("");
+      toast.success(
+        `Stock transferred successfully (${response.data.data?.transferNo || ""})`
+      );
+      onTransfer?.();
     } catch (error) {
       toast.error(error?.response?.data?.message || "Transfer failed");
     } finally {
@@ -61,76 +103,135 @@ const StockTransfer = ({ item, onTransfer, onClose }) => {
   };
 
   return (
-    <>
-      <div className="fixed inset-0 backdrop-blur-sm bg-opacity-40 flex justify-center items-center">
-        <div className="bg-white p-5 rounded shadow w-[350px] border border-primary">
-          <h2 className="text-lg font-semibold mb-4">
-            Transfer Stock – {item.itemName}
-          </h2>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/30 p-3 backdrop-blur-sm">
+      <div className="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-primary bg-white p-5 shadow-xl">
+        <h2 className="mb-1 text-lg font-semibold">
+          Transfer RM Stock
+        </h2>
+        <p className="mb-4 text-sm text-gray-600">
+          {item.skuCode} · {item.itemName}
+        </p>
 
-          {/* Quantity Input */}
-          <label className="text-sm font-medium">Transfer Quantity</label>
-          <input
-            placeholder="Enter quantity to transfer"
-            type="number"
-            className="w-full  p-2  mt-1 mb-3 border border-primary rounded focus:outline-none focus:ring-2 focus:ring-primary"
-            value={transferQty}
-            onChange={(e) => setTransferQty(e.target.value)}
-          />
-
-          {/* Warehouse Select */}
-          {/* <label className="text-sm font-medium">From</label>
-          <select
-            className="w-full  p-2  mt-1 mb-4 border border-primary rounded focus:outline-none focus:ring-2 focus:ring-primary"
-            value={fromWarehouse}
-            onChange={(e) => setFromWarehouse(e.target.value)}
-          >
-            <option value="">Select Warehouse</option>
-            {warehouses.map((wh) => (
-              <option key={wh.id} value={wh.name}>
-                {wh.name}
-              </option>
-            ))}
-          </select> */}
-          {/* Warehouse Select */}
-          <label className="text-sm font-medium">To Warehouse</label>
-          <select
-            className="w-full  p-2 rounded mt-1 mb-4 border border-primary  focus:outline-none focus:ring-2 focus:ring-primary"
-            value={toWarehouse}
-            onChange={(e) => setToWarehouse(e.target.value)}
-          >
-            <option value="">Select Warehouse</option>
-            {warehouses
-              .filter((e) => !(e.name == fromWarehouse))
-              .map((wh) => (
-                <option key={wh.id} value={wh.name}>
-                  {wh.name}
-                </option>
-              ))}
-          </select>
-
-          {/* Buttons */}
-          <div className="flex justify-end gap-2 mt-4">
-            <button
-              className="px-4 py-2 bg-gray-300 rounded cursor-pointer"
-              onClick={onClose}
-              disabled={loading}
-            >
-              Cancel
-            </button>
-
-            <button
-              className="px-4 py-2 bg-primary hover:bg-primary/80 text-secondary font-semibold rounded flex items-center justify-center gap-2 cursor-pointer"
-              onClick={handleTransfer}
-              disabled={loading}
-            >
-              {loading ? <BeatLoader size={8} /> : "Transfer"}
-            </button>
+        <div className="mb-3 rounded-lg bg-primary/10 p-3 text-sm">
+          <div className="flex justify-between gap-3">
+            <span>From Warehouse</span>
+            <strong>{fromWarehouse || "-"}</strong>
+          </div>
+          <div className="mt-1 flex justify-between gap-3">
+            <span>Available Stock</span>
+            <strong>
+              {availableQty.toFixed(3)} {item.stockUOM || ""}
+            </strong>
           </div>
         </div>
+
+        <label className="text-sm font-medium">From Location</label>
+        <select
+          className="mb-3 mt-1 w-full rounded border border-primary p-2 focus:outline-none focus:ring-2 focus:ring-primary"
+          value={fromLocation}
+          onChange={(event) => setFromLocation(event.target.value)}
+        >
+          <option value="">Select source location</option>
+          {locations.map((location) => (
+            <option key={location._id} value={location._id}>
+              {location.locationId} · Store {location.storeNo || "-"} · Bin{" "}
+              {location.binNo || "-"}
+            </option>
+          ))}
+        </select>
+
+        <label className="text-sm font-medium">Transfer Quantity</label>
+        <input
+          placeholder="Enter quantity"
+          type="number"
+          min="0.001"
+          step="0.001"
+          max={availableQty}
+          className="mb-3 mt-1 w-full rounded border border-primary p-2 focus:outline-none focus:ring-2 focus:ring-primary"
+          value={transferQty}
+          onChange={(event) => setTransferQty(event.target.value)}
+        />
+
+        <label className="text-sm font-medium">To Warehouse</label>
+        <select
+          className="mb-3 mt-1 w-full rounded border border-primary p-2 focus:outline-none focus:ring-2 focus:ring-primary"
+          value={toWarehouse}
+          onChange={(event) => {
+            setToWarehouse(event.target.value);
+            setToLocation("");
+          }}
+        >
+          <option value="">Select destination warehouse</option>
+          {warehouses.map((warehouse) => (
+            <option key={warehouse.id || warehouse.name} value={warehouse.name}>
+              {warehouse.name}
+            </option>
+          ))}
+        </select>
+
+        <label className="text-sm font-medium">To Location</label>
+        <select
+          className="mb-3 mt-1 w-full rounded border border-primary p-2 focus:outline-none focus:ring-2 focus:ring-primary"
+          value={toLocation}
+          onChange={(event) => setToLocation(event.target.value)}
+          disabled={!toWarehouse}
+        >
+          <option value="">Select destination location</option>
+          {targetLocations.map((location) => (
+            <option key={location._id} value={location._id}>
+              {location.locationId} · Store {location.storeNo || "-"} · Bin{" "}
+              {location.binNo || "-"}
+            </option>
+          ))}
+        </select>
+
+        <label className="text-sm font-medium">Transfer Reason</label>
+        <textarea
+          rows={3}
+          className="mt-1 w-full resize-none rounded border border-primary p-2 focus:outline-none focus:ring-2 focus:ring-primary"
+          placeholder="Enter transfer reason"
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+        />
+
+        <div className="mt-5 flex justify-end gap-2">
+          <button
+            type="button"
+            className="cursor-pointer rounded bg-gray-200 px-4 py-2"
+            onClick={onClose}
+            disabled={loading}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded bg-primary px-4 py-2 font-semibold text-secondary hover:bg-primary/80 disabled:cursor-not-allowed disabled:opacity-60"
+            onClick={handleTransfer}
+            disabled={loading}
+          >
+            {loading ? <BeatLoader size={7} /> : "Transfer Stock"}
+          </button>
+        </div>
       </div>
-    </>
+    </div>
   );
 };
 
 export default StockTransfer;
+
+StockTransfer.propTypes = {
+  item: PropTypes.shape({
+    itemId: PropTypes.string,
+    skuCode: PropTypes.string,
+    itemName: PropTypes.string,
+    warehouse: PropTypes.string,
+    sourceLocation: PropTypes.oneOfType([
+      PropTypes.string,
+      PropTypes.object,
+    ]),
+    availableQty: PropTypes.number,
+    stockUOM: PropTypes.string,
+  }).isRequired,
+  onTransfer: PropTypes.func,
+  onClose: PropTypes.func.isRequired,
+};

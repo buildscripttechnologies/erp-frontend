@@ -966,7 +966,57 @@ const StockRegister = () => {
         </p>
       </div>
       <div className="grid gap-3 md:hidden">
-        {stocks.map((stock) => <MobileMasterCard key={stock._id||stock.skuCode} title={stock.itemName} image={stock.attachments} subtitle={`${stock.skuCode||"No SKU"} · ${stock.type||"No type"}`} status={Number(stock.availableQty||0)<Number(stock.moq||0)?"Low Stock":"Available"} fields={[{label:"Stock",value:`${Number(stock.stockQty||0).toFixed(3)} ${stock.stockUOM||""}`},{label:"Available",value:Number(stock.availableQty||0).toFixed(3)},{label:"Damaged",value:Number(stock.damagedQty||0).toFixed(3)},{label:"MOQ",value:Number(stock.moq||0).toFixed(3)},{label:"Rate",value:`₹${Number(stock.rate||0).toFixed(3)}`},{label:"Inventory Value",value:`₹${Number(stock.inventoryValue||0).toFixed(3)}`}]} />)}
+        {stocks.map((stock) => (
+          <MobileMasterCard
+            key={`${stock.itemId}-${stock.warehouse}`}
+            title={stock.itemName}
+            image={stock.attachments}
+            subtitle={`${stock.skuCode || "No SKU"} · ${stock.warehouse || "No warehouse"}`}
+            status={
+              Number(stock.availableQty || 0) < Number(stock.moq || 0)
+                ? "Low Stock"
+                : "Available"
+            }
+            fields={[
+              { label: "Type", value: stock.type || "-" },
+              { label: "Warehouse", value: stock.warehouse || "-" },
+              {
+                label: "Stock",
+                value: `${Number(stock.stockQty || 0).toFixed(3)} ${stock.stockUOM || ""}`,
+              },
+              {
+                label: "Available",
+                value: Number(stock.availableQty || 0).toFixed(3),
+              },
+              {
+                label: "Damaged",
+                value: Number(stock.damagedQty || 0).toFixed(3),
+              },
+              { label: "MOQ", value: Number(stock.moq || 0).toFixed(3) },
+              {
+                label: "Rate",
+                value: `₹${Number(stock.rate || 0).toFixed(3)}`,
+              },
+              {
+                label: "Inventory Value",
+                value: `₹${Number(stock.inventoryTotalAmount || 0).toFixed(3)}`,
+              },
+            ]}
+            actions={
+              hasPermission("Stock", "update") && stock.availableQty > 0
+                ? [
+                    {
+                      label: "Transfer Stock",
+                      onClick: () => {
+                        setSelectedItem(stock);
+                        setOpenTransferModal(true);
+                      },
+                    },
+                  ]
+                : []
+            }
+          />
+        ))}
       </div>
       <div className="hidden overflow-x-auto rounded border border-primary shadow-sm md:block">
         <table className="min-w-full text-[11px]">
@@ -975,6 +1025,7 @@ const StockRegister = () => {
               <th className="px-2 py-1.5">#</th>
               <th className="px-2 py-1.5">Image</th>
               <th className="px-2 py-1.5">Type</th>
+              <th className="px-2 py-1.5">Warehouse</th>
               <th className="px-2 py-1.5">Sku Code</th>
               <th className="px-2 py-1.5">Item Name</th>
               <th className="px-2 py-1.5">Description</th>
@@ -993,7 +1044,7 @@ const StockRegister = () => {
               <th className="px-2 py-1.5">Damage Loss</th>
               <th className="px-2 py-1.5">Inventory Value</th>
 
-              {/* <th className="px-2 py-1.5">Transfer</th> */}
+              <th className="px-2 py-1.5">Transfer</th>
             </tr>
           </thead>
 
@@ -1041,6 +1092,10 @@ const StockRegister = () => {
                       <span className="px-2 py-0.5 text-[11px] font-semibold bg-gray-200 text-gray-800 rounded">
                         {stock.type || "-"}
                       </span>
+                    </td>
+
+                    <td className="px-2 py-1.5 border-r border-primary text-left">
+                      {stock.warehouse || "-"}
                     </td>
 
                     {/* SKU */}
@@ -1172,22 +1227,30 @@ const StockRegister = () => {
 
 
 
-                    {/* TRANSFER */}
-                    {/* <td className="px-2 text-center">
-                <TbTransfer
-                  className="text-primary hover:text-blue-500 text-base cursor-pointer"
-                  onClick={() => {
-                    setSelectedItem(stock);
-                    setOpenTransferModal(true);
-                  }}
-                />
-              </td> */}
+                    <td className="px-2 text-center">
+                      {hasPermission("Stock", "update") &&
+                      Number(stock.availableQty || 0) > 0 ? (
+                        <button
+                          type="button"
+                          className="cursor-pointer text-primary hover:text-blue-600"
+                          title="Transfer RM Stock"
+                          onClick={() => {
+                            setSelectedItem(stock);
+                            setOpenTransferModal(true);
+                          }}
+                        >
+                          <TbTransfer className="text-lg" />
+                        </button>
+                      ) : (
+                        "-"
+                      )}
+                    </td>
                   </tr>
                 ))}
 
                 {stocks.length === 0 && (
                   <tr>
-                    <td colSpan="16" className="text-center py-4 text-gray-500">
+                    <td colSpan="20" className="text-center py-4 text-gray-500">
                       No stocks found.
                     </td>
                   </tr>
