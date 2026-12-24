@@ -52,6 +52,7 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
   const [sfgs, setSfgs] = useState([]);
   const [fgs, setFgs] = useState([]);
   const [samples, setSamples] = useState([]);
+  const [selectedProductOption, setSelectedProductOption] = useState(null);
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [components, setComponents] = useState([]);
@@ -156,11 +157,17 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
 
   const productOptions = [
     ...fgs.map((fg) => ({
-      label: `${fg.skuCode}: ${fg.itemName}${fg.description ? " - " + fg.description : ""
+      label: `FG · ${fg.skuCode}: ${fg.itemName}${fg.description ? " - " + fg.description : ""
         }`,
       value: fg.id,
       type: "FG",
       fg: fg,
+    })),
+    ...samples.map((sample) => ({
+      label: `Sample · ${sample.sampleNo || ""}: ${sample.product?.name || ""}`,
+      value: sample._id,
+      type: "SAMPLE",
+      sample,
     })),
   ];
 
@@ -421,11 +428,10 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
     if (!coData) return null;
 
     // match FG/SAMPLE
-    let matchedProduct = productOptions.find(
-      (opt) =>
-        opt.value === coData.productId ||
-        opt.label.includes(coData.productName || "")
-    );
+    const matchedProduct =
+      productOptions.find((opt) => opt.value === coData.productId) ||
+      (coData.productName &&
+        productOptions.find((opt) => opt.label.includes(coData.productName)));
 
     // match customer
     let matchedCustomer = customers.find(
@@ -467,6 +473,7 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
       }
 
       if (selectedProduct) {
+        setSelectedProductOption(e);
         const allDetails = [
           ...(selectedProduct.rm || []),
           ...(selectedProduct.sfg || []),
@@ -598,11 +605,15 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
                 }}
                 options={productOptions}
                 placeholder="Select or Type FG Product"
-                onCreateOption={(val) => setForm({ ...form, productName: val })}
+                onCreateOption={(val) => {
+                  setSelectedProductOption(null);
+                  setForm((prev) => ({ ...prev, productName: val }));
+                }}
                 value={
-                  form.productName
+                  selectedProductOption ||
+                  (form.productName
                     ? { label: form.productName, value: form.productName }
-                    : null
+                    : null)
                 }
                 // onChange={(e) => setForm({ ...form, productName: e?.value })}
 
@@ -610,10 +621,10 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
                   let selectedProduct = null;
                   console.log("e", e);
 
-                  if (e.type === "FG") {
+                  if (e?.type === "FG") {
                     selectedProduct = e.fg;
                     // setForm({ ...form, productName: selectedProduct.itemName });
-                  } else if (e.type === "SAMPLE") {
+                  } else if (e?.type === "SAMPLE") {
                     selectedProduct = e.sample;
                     // setForm({
                     //   ...form,
@@ -621,11 +632,13 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
                     // });
                   }
 
+                  if (!selectedProduct) return;
+                  setSelectedProductOption(e);
                   setForm(prev => ({
                     ...prev,
                     productName:
                       selectedProduct.itemName ||
-                      selectedProduct.product.name ||
+                      selectedProduct.product?.name ||
                       "",
                     sampleNo:
                       selectedProduct.sampleNo || selectedProduct.skuCode,
@@ -687,6 +700,8 @@ const AddBomModal = ({ onClose, onSuccess, coData }) => {
                     skuCode: item.skuCode || "",
                     isPasting: item.isPasting,
                     isPrint: item.isPrint,
+                    cuttingType: item.cuttingType,
+                    ...getMaterialCalculationFields(item),
                     label: `${item.skuCode}: ${item.itemName}${item.description ? ` - ${item.description}` : ""
                       }`,
                   }));
